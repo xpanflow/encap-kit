@@ -1,0 +1,128 @@
+{
+  "_copyright": "Copyright (c) 2026 Xiao Pan. All rights reserved.",
+  "schema_version": 1,
+  "testbench_id": "fixture-stop-failure",
+  "seed": 1,
+  "versions": {
+    "protocol": "Frontal v1.2",
+    "matrix_sha256": "4e1e8abc309562d6c01bd8290f102dcc6e74a7707d08f99cfd107dbdb39448b2",
+    "assets": "synthetic-fixture-v1",
+    "kpi_algorithm": "synthetic-fixture-v1",
+    "kit": "0.1.0",
+    "rating_distribution": "euroncap-rating-2026",
+    "rating_version": "5.4.10"
+  },
+  "revision": 4,
+  "matrix": [
+    {
+      "case_id": "frontal.CCCscp.53edd7ceccde4e20",
+      "family_id": "frontal.CCCscp",
+      "test_case_id": "CCCscp_AEB_Extended",
+      "distribution_id": "CCCscp_AEB_Extended",
+      "parameters": {
+        "ego_speed_kmh": 20,
+        "nominal_test_function": "AEB",
+        "target_speed_kmh": 70,
+        "constraint_impact_location_pct": 50
+      },
+      "units": {
+        "ego_speed_kmh": "km/h",
+        "target_speed_kmh": "km/h",
+        "constraint_impact_location_pct": "%"
+      },
+      "official_address": {
+        "workbook": "ca_template.xlsx",
+        "sheet": "FC - Car & PTW pred.",
+        "cell": "I71"
+      },
+      "source_section": "3.1.3.1",
+      "range": "extended",
+      "job_id": "job-001",
+      "status": "failed",
+      "result": {
+        "end_reason": "simulation_failed",
+        "kpis": {
+          "avoidance": {
+            "value": null,
+            "unit": "boolean"
+          },
+          "v_impact": {
+            "value": null,
+            "unit": "km/h"
+          },
+          "t_impact": {
+            "value": null,
+            "unit": "s"
+          }
+        },
+        "prediction_color": null,
+        "evidence": {},
+        "last_frame": null,
+        "error": {
+          "code": "simulation_failed",
+          "message": "fixture simulator exited 7",
+          "missing_kpis": [
+            "avoidance",
+            "v_impact"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "frontal.CCCscp.2f5864cf27d877f7",
+      "family_id": "frontal.CCCscp",
+      "test_case_id": "CCCscp_AEB_Extended",
+      "distribution_id": "CCCscp_AEB_Extended",
+      "parameters": {
+        "ego_speed_kmh": 20,
+        "nominal_test_function": "AEB",
+        "target_speed_kmh": 80,
+        "constraint_impact_location_pct": 50
+      },
+      "units": {
+        "ego_speed_kmh": "km/h",
+        "target_speed_kmh": "km/h",
+        "constraint_impact_location_pct": "%"
+      },
+      "official_address": {
+        "workbook": "ca_template.xlsx",
+        "sheet": "FC - Car & PTW pred.",
+        "cell": "J71"
+      },
+      "source_section": "3.1.3.1",
+      "range": "extended",
+      "job_id": "job-002",
+      "status": "succeeded",
+      "result": {
+        "end_reason": "completed",
+        "kpis": {
+          "avoidance": {
+            "value": true,
+            "unit": "boolean"
+          },
+          "v_impact": {
+            "value": 0,
+            "unit": "km/h"
+          },
+          "t_impact": {
+            "value": null,
+            "unit": "s"
+          }
+        },
+        "prediction_color": "Green",
+        "evidence": {},
+        "last_frame": null,
+        "error": null
+      }
+    }
+  ],
+  "counts": {
+    "selected": 2,
+    "terminal": 2,
+    "valid": 1,
+    "failed": 1,
+    "coverage": 0.5,
+    "green": 1,
+    "red": 0
+  }
+}

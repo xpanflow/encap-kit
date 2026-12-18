@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<OpenDRIVE>
+  <!-- Copyright (c) 2026 Xiao Pan. All rights reserved. -->
+  <header revMajor="1" revMinor="6" name="Euro NCAP straight zone" version="1.00"
+          date="2026-11-28" north="4.5" south="-4.5" east="180" west="-220" />
+  <road name="CCRs proving straight" length="400" id="101" junction="-1" rule="RHT">
+    <planView>
+      <geometry s="0" x="-220" y="0" hdg="0" length="400">
+        <line />
+      </geometry>
+    </planView>
+    <lanes>
+      <laneSection s="0">
+        <left>
+          <lane id="2" type="shoulder" level="false">
+            <width sOffset="0" a="1" b="0" c="0" d="0" />
+          </lane>
+          <lane id="1" type="driving" level="false">
+            <width sOffset="0" a="3.5" b="0" c="0" d="0" />
+            <roadMark sOffset="0" type="solid" color="white" width="0.12" />
+          </lane>
+        </left>
+        <center>
+          <lane id="0" type="none" level="false">
+            <roadMark sOffset="0" type="broken" color="white" width="0.12" />
+          </lane>
+        </center>
+        <right>
+          <lane id="-1" type="driving" level="false">
+            <width sOffset="0" a="3.5" b="0" c="0" d="0" />
+            <roadMark sOffset="0" type="solid" color="white" width="0.12" />
+          </lane>
+          <lane id="-2" type="shoulder" level="false">
+            <width sOffset="0" a="1" b="0" c="0" d="0" />
+          </lane>
+        </right>
+      </laneSection>
+    </lanes>
+  </road>
+</OpenDRIVE>

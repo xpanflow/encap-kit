@@ -1,0 +1,183 @@
+<?xml version='1.0' encoding='utf-8'?>
+<OpenSCENARIO>
+  <!-- Copyright (c) 2026 Xiao Pan. All rights reserved. -->
+  <FileHeader revMajor="1" revMinor="3" date="2026-11-22T00:00:00" description="Nominal unobstructed CCCscp branch; default frontal.CCCscp.53edd7ceccde4e20" author="Euro NCAP 2026 workspace" />
+  <ParameterDeclarations>
+    <ParameterDeclaration name="EgoSpeedKmh" parameterType="double" value="20" />
+    <ParameterDeclaration name="TargetSpeedKmh" parameterType="double" value="70" />
+    <!-- Timing for the nominal run, with speeds converted from km/h to m/s. -->
+    <ParameterDeclaration name="ConflictTimeS" parameterType="double" value="12" />
+    <ParameterDeclaration name="TargetStartTimeS" parameterType="double" value="1" />
+    <ParameterDeclaration name="TargetRampTimeS" parameterType="double" value="${min(6, $TargetSpeedKmh / 3.6 / 2)}" />
+    <ParameterDeclaration name="EgoStartS" parameterType="double" value="${297.35 - $ConflictTimeS * $EgoSpeedKmh / 3.6}" />
+    <ParameterDeclaration name="TargetStartS" parameterType="double" value="${296.25 - ($ConflictTimeS - $TargetStartTimeS - $TargetRampTimeS / 2) * $TargetSpeedKmh / 3.6}" />
+  </ParameterDeclarations>
+  <CatalogLocations />
+  <RoadNetwork>
+    <LogicFile filepath="../opendrive/euroncap_proving_ground.xodr" />
+  </RoadNetwork>
+  <Entities>
+    <ScenarioObject name="VUT">
+      <Vehicle name="VUT" vehicleCategory="car">
+        <BoundingBox>
+          <Center x="1.25" y="0" z="0.75" />
+          <Dimensions width="1.8" length="4.5" height="1.5" />
+        </BoundingBox>
+        <Performance maxSpeed="60" maxAcceleration="8" maxDeceleration="10" />
+        <Axles>
+          <FrontAxle maxSteering="0.5" wheelDiameter="0.6" trackWidth="1.5" positionX="2.5" positionZ="0.3" />
+          <RearAxle maxSteering="0" wheelDiameter="0.6" trackWidth="1.5" positionX="0" positionZ="0.3" />
+        </Axles>
+        <Properties />
+      </Vehicle>
+    </ScenarioObject>
+    <ScenarioObject name="GVT">
+      <Vehicle name="GVT" vehicleCategory="car">
+        <BoundingBox>
+          <Center x="1.0" y="0" z="0.75" />
+          <Dimensions width="1.8" length="4.0" height="1.5" />
+        </BoundingBox>
+        <Performance maxSpeed="60" maxAcceleration="8" maxDeceleration="10" />
+        <Axles>
+          <FrontAxle maxSteering="0.5" wheelDiameter="0.6" trackWidth="1.5" positionX="2.5" positionZ="0.3" />
+          <RearAxle maxSteering="0" wheelDiameter="0.6" trackWidth="1.5" positionX="0" positionZ="0.3" />
+        </Axles>
+        <Properties />
+      </Vehicle>
+    </ScenarioObject>
+  </Entities>
+  <Storyboard>
+    <Init>
+      <Actions>
+        <Private entityRef="VUT">
+          <!-- West arm begins at x=-300 m. VUT front centre is 3.5 m ahead of its rear axle. At t=12 s that point reaches the west GVT flank at x=0.85 m. -->
+          <PrivateAction>
+            <TeleportAction>
+              <Position>
+                <LanePosition roadId="1" laneId="-1" s="$EgoStartS" offset="0" />
+              </Position>
+            </TeleportAction>
+          </PrivateAction>
+          <PrivateAction>
+            <RoutingAction>
+              <AssignRouteAction>
+                <Route name="VUT_straight" closed="false">
+                  <Waypoint routeStrategy="shortest">
+                    <Position>
+                      <LanePosition roadId="1" laneId="-1" s="$EgoStartS" offset="0" />
+                    </Position>
+                  </Waypoint>
+                  <Waypoint routeStrategy="shortest">
+                    <Position>
+                      <LanePosition roadId="2" laneId="-1" s="200.0000000000" offset="0" />
+                    </Position>
+                  </Waypoint>
+                </Route>
+              </AssignRouteAction>
+            </RoutingAction>
+          </PrivateAction>
+          <PrivateAction>
+            <LongitudinalAction>
+              <SpeedAction>
+                <SpeedActionDynamics dynamicsShape="step" dynamicsDimension="time" value="0" />
+                <SpeedActionTarget>
+                  <AbsoluteTargetSpeed value="${$EgoSpeedKmh / 3.6}" />
+                </SpeedActionTarget>
+              </SpeedAction>
+            </LongitudinalAction>
+          </PrivateAction>
+        </Private>
+        <Private entityRef="GVT">
+          <!-- South arm begins at y=-300 m. At t=12 s the 75% side point (2.0 m ahead of the rear axle) reaches y=-1.75 m. During the linear ramp the mean speed is half the final speed. -->
+          <PrivateAction>
+            <TeleportAction>
+              <Position>
+                <LanePosition roadId="3" laneId="-1" s="$TargetStartS" offset="0" />
+              </Position>
+            </TeleportAction>
+          </PrivateAction>
+          <PrivateAction>
+            <RoutingAction>
+              <AssignRouteAction>
+                <Route name="GVT_straight" closed="false">
+                  <Waypoint routeStrategy="shortest">
+                    <Position>
+                      <LanePosition roadId="3" laneId="-1" s="$TargetStartS" offset="0" />
+                    </Position>
+                  </Waypoint>
+                  <Waypoint routeStrategy="shortest">
+                    <Position>
+                      <LanePosition roadId="4" laneId="-1" s="200.0000000000" offset="0" />
+                    </Position>
+                  </Waypoint>
+                </Route>
+              </AssignRouteAction>
+            </RoutingAction>
+          </PrivateAction>
+          <PrivateAction>
+            <LongitudinalAction>
+              <SpeedAction>
+                <SpeedActionDynamics dynamicsShape="step" dynamicsDimension="time" value="0" />
+                <SpeedActionTarget>
+                  <AbsoluteTargetSpeed value="0.0000000000" />
+                </SpeedActionTarget>
+              </SpeedAction>
+            </LongitudinalAction>
+          </PrivateAction>
+        </Private>
+      </Actions>
+    </Init>
+    <Story name="Crossing">
+      <Act name="DriveThrough">
+        <ManeuverGroup maximumExecutionCount="1" name="TargetApproach">
+          <Actors selectTriggeringEntities="false">
+            <EntityRef entityRef="GVT" />
+          </Actors>
+          <Maneuver name="AccelerateAndCross">
+            <Event name="Accelerate" priority="override">
+              <Action name="ReachTargetSpeed">
+                <PrivateAction>
+                  <LongitudinalAction>
+                    <SpeedAction>
+                      <SpeedActionDynamics dynamicsShape="linear" dynamicsDimension="time" value="$TargetRampTimeS" />
+                      <SpeedActionTarget>
+                        <AbsoluteTargetSpeed value="${$TargetSpeedKmh / 3.6}" />
+                      </SpeedActionTarget>
+                    </SpeedAction>
+                  </LongitudinalAction>
+                </PrivateAction>
+              </Action>
+              <StartTrigger>
+                <ConditionGroup>
+                  <Condition name="BeginAcceleration" delay="0" conditionEdge="none">
+                    <ByValueCondition>
+                      <SimulationTimeCondition value="$TargetStartTimeS" rule="greaterOrEqual" />
+                    </ByValueCondition>
+                  </Condition>
+                </ConditionGroup>
+              </StartTrigger>
+            </Event>
+          </Maneuver>
+        </ManeuverGroup>
+        <StartTrigger>
+          <ConditionGroup>
+            <Condition name="BeginApproach" delay="0" conditionEdge="none">
+              <ByValueCondition>
+                <SimulationTimeCondition value="0" rule="greaterOrEqual" />
+              </ByValueCondition>
+            </Condition>
+          </ConditionGroup>
+        </StartTrigger>
+      </Act>
+    </Story>
+    <StopTrigger>
+      <ConditionGroup>
+        <Condition name="CrossingComplete" delay="0" conditionEdge="none">
+          <ByValueCondition>
+            <SimulationTimeCondition value="${$ConflictTimeS + 4}" rule="greaterOrEqual" />
+          </ByValueCondition>
+        </Condition>
+      </ConditionGroup>
+    </StopTrigger>
+  </Storyboard>
+</OpenSCENARIO>

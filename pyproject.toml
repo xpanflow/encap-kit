@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Xiao Pan. All rights reserved.
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "encap-kit"
+version = "0.1.0"
+description = "Local Euro NCAP virtual test kit"
+readme = "README.md"
+license = "MIT AND CC-BY-4.0"
+license-files = ["LICENSE", "LICENSE-DATA", "THIRD_PARTY_NOTICES.md"]
+requires-python = ">=3.12"
+dependencies = ["euroncap-rating-2026==5.4.10", "openpyxl==3.1.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

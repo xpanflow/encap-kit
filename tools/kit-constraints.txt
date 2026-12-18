@@ -1,0 +1,20 @@
+# Copyright (c) 2026 Xiao Pan. All rights reserved.
+annotated-types==0.8.0
+click==8.5.1
+et_xmlfile==2.0.0
+euroncap-rating-2026==5.4.10
+numpy==2.5.5
+openpyxl==3.1.5
+pandas==2.3.3
+protobuf==4.25.8
+pydantic==2.14.4
+pydantic-settings==2.16.3
+pydantic_core==2.50.5
+python-dateutil==4.0.0
+python-dotenv==1.2.4
+pytz==2026.6
+setuptools==80.9.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+tzdata==2026.6
+wheel==0.45.1
