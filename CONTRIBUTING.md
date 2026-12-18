@@ -21,4 +21,8 @@ python tools/check_distribution.py dist/encap_kit-*.tar.gz dist/encap_kit-*.whl
 
 Install that wheel in a separate virtual environment. From a working directory outside the checkout, run `tests/acceptance/test_kit_scenarios.py` and `tests/acceptance/test_kit_lifecycle.py` with that environment's Python. Pass each test file by its full path.
 
+## Check the esmini examples
+
+Install the wheel and the [reference example dependencies](examples/esmini/README.md) in a Linux x86_64 environment. Run `tests/acceptance/test_esmini_example.py` with that environment's Python. This test starts esmini, replays I71 and two external AEB runs, and checks that a truncated OSI stream leaves the next job runnable.
+
 Copyright (c) 2026 Xiao Pan. All rights reserved.
