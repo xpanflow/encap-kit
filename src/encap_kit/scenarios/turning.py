@@ -13,7 +13,7 @@ from .longitudinal import EXTERNAL_CONTROLLER
 from .pedestrian import follow_timed_path
 from .turn_matrix import CCFTAP, TURN_MATRIX_VERSION, checkpoint
 from ..contracts import COPYRIGHT, dumps_json
-from .common import ESMINI_LOCK, activate_controller, init_actor, read_resource, time_trigger
+from .common import activate_controller, esmini_metadata, init_actor, installed_versions, read_resource, time_trigger
 from ..metrics.swept_contact import CONTACT_VERSION
 from ..metrics.turning import TURN_PATH_VERSION, TurnPath, curve_entry, rear_axle_samples, rotate
 
@@ -96,25 +96,29 @@ def _indicator(storyboard: ET.Element, time_s: float) -> None:
 
 def materialize_e64(*, closed_loop: bool) -> dict[str, bytes]:
     """Compile the R04 E64 proof against its original matrix address."""
+    from .catalog import get_catalog
+
     matrix = read_resource(GRID)
     row = next(r for r in map(json.loads, matrix.splitlines()) if r["case_id"] == E64)
     if row["parameters"] != {"ego_speed_kmh": 10, "target_speed_kmh": 30} or row["workbook_cell"] != "E64":
         raise ValueError("The frozen E64 source row changed")
-    return _bundle(row, matrix, closed_loop=closed_loop)
+    versions = installed_versions(get_catalog(family_ids=[CCFTAP])["versions"])
+    return _bundle(row, matrix, closed_loop=closed_loop, versions=versions)
 
 
 def materialize_turn(case: dict, matrix: bytes, *, purpose: str, seed: int, job_id: str, testbench_id: str,
                      versions: dict) -> dict[str, bytes]:
     row = {**case, "workbook_sheet": case["official_address"]["sheet"],
            "workbook_cell": case["official_address"]["cell"]}
-    return _bundle(row, matrix, closed_loop=purpose == "closed_loop", native={
+    return _bundle(row, matrix, closed_loop=purpose == "closed_loop", versions=versions, native={
         "run_id": f"{testbench_id}/{job_id}/{purpose}", "job_id": job_id, "testbench_id": testbench_id,
-        "seed": seed, "versions": versions, "step_s": .01, "approach": "farside", "end_reason": None,
+        "seed": seed, "step_s": .01, "approach": "farside", "end_reason": None,
+        "nominal_evidence": None, "last_frame": None,
         "roles": {"VUT": None, "GVT": None}, "matrix_algorithm": TURN_MATRIX_VERSION, "range": case["range"],
     })
 
 
-def _bundle(row: dict, matrix: bytes, *, closed_loop: bool, native: dict | None = None) -> dict[str, bytes]:
+def _bundle(row: dict, matrix: bytes, *, closed_loop: bool, versions: dict, native: dict | None = None) -> dict[str, bytes]:
     case_id = row["case_id"]
     ego, target = (row["parameters"][key] / 3.6 for key in ("ego_speed_kmh", "target_speed_kmh"))
     speed = row["parameters"]["ego_speed_kmh"]
@@ -152,14 +156,13 @@ def _bundle(row: dict, matrix: bytes, *, closed_loop: bool, native: dict | None 
         MAP_NAME: read_resource(MAP),
         "turn-path.json": dumps_json(path).encode(),
     }
-    lock = json.loads(read_resource(ESMINI_LOCK))
     manifest = {
         "_copyright": COPYRIGHT, "schema_version": 1, "case_id": case_id, "family_id": CCFTAP,
         "purpose": "closed_loop" if closed_loop else "nominal", "qualification": "engineering_capability",
         "source_section": row["source_section"], "source_matrix_sha256": sha256(matrix).hexdigest(),
         "official_address": {"workbook": "ca_template.xlsx", "sheet": row["workbook_sheet"], "cell": row["workbook_cell"]},
         "parameters": row["parameters"], "seed": 1, "duration_s": TURN_DURATION_S,
-        "osi_version": "3.5.0", "esmini": {key: lock[key] for key in ("version", "build", "executable_sha256", "library_sha256")},
+        "osi_version": "3.5.0", "esmini": esmini_metadata(), "versions": versions,
         "role_entities": {"VUT": "VUT", "GVT": "GVT"}, "tst": {"world_origin_m": [0, 0], "world_heading_rad": 0},
         "path_version": TURN_PATH_VERSION, "contact_version": CONTACT_VERSION,
         "vut_reference": {"osi_center_from_rear_m": VUT_CENTER_M, "wheelbase_m": FRONT_AXLE_M,

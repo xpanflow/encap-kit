@@ -3,21 +3,20 @@
 
 from collections.abc import Iterable
 from hashlib import sha256
-from importlib.metadata import version
 import json
 from pathlib import PurePosixPath
 from typing import Literal, NotRequired
 import xml.etree.ElementTree as ET
 
 from ..contracts import (
-    COPYRIGHT, SCHEMA_VERSION, Catalog, CaseSpec, MatrixRow, RunManifest, WorkbookAddress, dumps_json,
+    COPYRIGHT, SCHEMA_VERSION, Catalog, CaseSpec, Job, MatrixRow, RunManifest, Versions, WorkbookAddress, dumps_json,
 )
 from ..metrics.osi import CCRS_KPI_VERSION, KPI_VERSION, MIXED_KPI_VERSION
 from ..metrics.road_edge import (
     LATERAL_SPEEDS, ROAD_EDGE, ROAD_KPI_VERSION, ROAD_MAP, ROAD_SHEET, ROAD_TEMPLATE, SPEEDS,
 )
 from ..rating import RATING_DISTRIBUTION, RATING_VERSION
-from .common import ESMINI_LOCK, activate_controller, read_resource
+from .common import ESMINI_LOCK, activate_controller, esmini_metadata, installed_versions, read_resource
 from .crossing import FAMILY, GRID, I71, MAP, MAP_NAME, SCENARIO, bind_crossing
 from .layouts import LAYOUT_VERSION, configure_layout, select_approach
 from .longitudinal import CCRS, EXTERNAL_CONTROLLER, LONGITUDINAL, STRAIGHT_MAP, bind_ccrs, ccrs_geometry
@@ -257,13 +256,15 @@ def get_case(*, case_id: str | None = None, official_address: WorkbookAddress | 
 
 
 def materialize(
-    job: MatrixRow, *, purpose: Purpose = "nominal", testbench_id: str = "standalone", seed: int = 1
+    job: MatrixRow | Job, *, purpose: Purpose = "nominal", testbench_id: str = "standalone", seed: int = 1,
+    versions: Versions | None = None,
 ) -> dict[str, bytes]:
-    """Return XOSC, XODR and manifest bytes keyed by portable filenames."""
+    """Return portable scenario bytes using the versions of a claimed job or saved testbench."""
     case_id = job["case_id"]
     if purpose not in ("nominal", "closed_loop"):
         raise ValueError(f"{case_id}: unknown scenario purpose {purpose!r}")
-    if (not isinstance(job["job_id"], str) or not job["job_id"].strip()
+    job_id = job.get("job_id")
+    if (not isinstance(job_id, str) or not job_id.strip()
             or not isinstance(testbench_id, str) or not testbench_id.strip() or type(seed) is not int):
         raise ValueError(f"{case_id}: a job ID, testbench ID and integer seed are required")
 
@@ -276,20 +277,29 @@ def materialize(
         "family_id", "test_case_id", "distribution_id", "parameters", "official_address", "range", "source_section"
     )):
         raise ValueError(f"{case_id}: job does not match the installed case definition")
+    local = installed_versions(_catalog(matrix, [case])["versions"])
+    frozen = versions if versions is not None else job.get("versions")
+    if frozen is not None and (
+        not isinstance(frozen, dict) or set(frozen) != set(local)
+        or any(not isinstance(value, str) or not value for value in frozen.values())
+        or any(frozen[key] != local[key] for key in ("kit", "matrix_sha256", "rating_distribution", "rating_version"))
+        or local["kpi_algorithm"] not in frozen["kpi_algorithm"].split("+")
+    ):
+        raise ValueError(f"{case_id}: versions do not match the installed case")
+    versions = dict(frozen) if frozen is not None else local
     source, road = read_resource(case["template"]), read_resource(case["map"])
-    versions = _catalog(matrix, [case])["versions"]
     map_name = PurePosixPath(case["map"]).name
     family = case["family_id"]
     role_entities = _ROLES.copy()
     if family == CCFTAP:
         from .turning import materialize_turn
 
-        return materialize_turn(case, matrix, purpose=purpose, seed=seed, job_id=job["job_id"],
+        return materialize_turn(case, matrix, purpose=purpose, seed=seed, job_id=job_id,
                                 testbench_id=testbench_id, versions=versions)
     if family == ROAD_EDGE:
         from .road_edge import materialize_road
 
-        return materialize_road(case, purpose=purpose, seed=seed, job_id=job["job_id"],
+        return materialize_road(case, purpose=purpose, seed=seed, job_id=job_id,
                                 testbench_id=testbench_id, versions=versions)
     if family == CCRS:
         root = bind_ccrs(source, case["parameters"])
@@ -326,12 +336,11 @@ def materialize(
         "scenario.xosc": ET.tostring(root, encoding="utf-8", xml_declaration=True),
         map_name: road,
     }
-    esmini = json.loads(read_resource(ESMINI_LOCK))
     manifest = ScenarioManifest(
         _copyright=COPYRIGHT,
         schema_version=SCHEMA_VERSION,
         testbench_id=testbench_id,
-        job_id=job["job_id"],
+        job_id=job_id,
         case_id=case_id,
         purpose=purpose,
         seed=seed,
@@ -343,13 +352,8 @@ def materialize(
         controller=controller,
         asset_sha256={key: sha256(data).hexdigest() for key, data in payload.items()},
         nominal_evidence=None,
-        versions={
-            **versions,
-            "kit": version("encap-kit"),
-            "rating_distribution": _RULE["distribution"],
-            "rating_version": _RULE["version"],
-        },
-        esmini={key: esmini[key] for key in ("version", "build", "sha256", "executable_sha256", "library_sha256")},
+        versions=versions,
+        esmini=esmini_metadata(),
         osi_version="3.5.0",
         duration_s=duration,
         end_reason=None,

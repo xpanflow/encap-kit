@@ -25,8 +25,8 @@ for purpose in ("nominal", "closed_loop"):
         (directory / filename).write_bytes(content)
 ```
 
-Each output directory contains an OpenSCENARIO file, an OpenDRIVE map, and a JSON manifest. Keep the scenario and map together because the scenario references the map by relative path. The manifest records the case ID, parameters, units, simulation configuration, and input checksums.
+Each output directory contains an OpenSCENARIO file, an OpenDRIVE map, and a JSON manifest. Keep the scenario and map together because the scenario references the map by relative path. The manifest records the case ID, parameters, simulation configuration, and input checksums.
 
-`get_catalog()` returns the default 33 CCCscp rows. Pass family IDs explicitly to select other supported families. See the [data catalogue](../data/README.md) for the distinction between source coverage and implemented cases.
+`get_catalog()` returns the default 33 CCCscp rows. Pass family IDs explicitly to select other supported families. A job returned by `next_job()` carries the frozen versions for the whole testbench. Its bundle uses those versions so measurements can be submitted to the matching testbench. If you rebuild a saved matrix row, pass the saved `versions` as a keyword argument. See the [data catalogue](../data/README.md) for the distinction between source coverage and implemented cases.
 
 Copyright (c) 2026 Xiao Pan. All rights reserved.

@@ -55,8 +55,7 @@ def render_excel(assessment: Assessment) -> bytes:
     if CCRS in families:
         ccrs = workbook.create_sheet("CCRs 评估矩阵") if has_crossing else workbook.active
         matrices[CCRS] = ccrs
-        if has_pedestrian and not has_crossing:
-            ccrs.title = "CCRs 评估矩阵"
+        ccrs.title = "CCRs 评估矩阵"
         ccrs["A1"] = COPYRIGHT
         ccrs["A2"] = "CCRs · FC - Car & PTW pred."
         ccrs["C2"] = "Impact location (%)"

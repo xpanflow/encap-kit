@@ -13,7 +13,7 @@ from encap_kit.scenarios.turn_matrix import CCFTAP, CHECKPOINT_GAP
 from encap_kit.metrics.road_edge import ROAD_EDGE
 
 from . import turn_demo
-from .evidence import RunFailure, digest
+from .evidence import RunFailure, digest, matches_esmini_metadata
 from .scheduler import read_json, write_bytes, write_json
 
 
@@ -58,8 +58,14 @@ def _evaluate(directory: Path, manifest: dict, library: Path) -> tuple[dict, dic
     return summary, dict(zip((RESULT, TRACE), payload.values(), strict=True))
 
 
-def _check_seal(directory: Path, manifest: dict, frozen: dict) -> None:
-    if any(manifest.get(k) != v for k, v in frozen.items() if k not in {"roles", "end_reason"}):
+def _check_seal(directory: Path, manifest: dict, frozen: dict, *, allow_legacy_versions: bool = False) -> None:
+    runtime_fields = {"roles", "end_reason", "esmini", "last_frame", "nominal_evidence"}
+    if allow_legacy_versions:
+        old_versions = {key: frozen["versions"][key] for key in ("protocol", "matrix_sha256", "assets", "kpi_algorithm")}
+        if manifest.get("versions") == old_versions:
+            runtime_fields.add("versions")
+    if (not matches_esmini_metadata(manifest.get("esmini"), frozen["esmini"])
+            or any(manifest.get(k) != v for k, v in frozen.items() if k not in runtime_fields)):
         raise ValueError(f"{frozen['case_id']}: native manifest differs from frozen inputs")
     if (manifest["end_reason"] != "completed" or manifest["step_s"] != .01 or
             manifest["last_frame"] != round(manifest["duration_s"] / manifest["step_s"]) or

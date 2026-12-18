@@ -64,6 +64,12 @@ class SweptContact:
     pose_at_upper: tuple[Box, Box] | None = None
 
 
+def _valid_box(box: Box) -> bool:
+    return all(map(isfinite, (*box.center, *box.velocity, box.heading, box.length, box.width))) and min(
+        box.length, box.width
+    ) > 0
+
+
 def first_swept_contact(before: tuple[Box, Box], after: tuple[Box, Box], duration_s: float) -> SweptContact:
     """Return the earliest possible time and a witnessed SAT contact, or a quality state.
 
@@ -74,8 +80,7 @@ def first_swept_contact(before: tuple[Box, Box], after: tuple[Box, Box], duratio
     """
     if not isfinite(duration_s) or duration_s <= 0:
         return SweptContact("unavailable", reason="invalid_sample_interval")
-    if any(not all(map(isfinite, (*box.center, *box.velocity, box.heading, box.length, box.width)))
-           or min(box.length, box.width) <= 0 for box in (*before, *after)):
+    if not all(map(_valid_box, (*before, *after))):
         return SweptContact("unavailable", reason="invalid_box")
     changes = []
     for a, b in zip(before, after, strict=True):
@@ -128,6 +133,8 @@ def first_swept_contact(before: tuple[Box, Box], after: tuple[Box, Box], duratio
 
 def clearance_pair(a: Box, b: Box) -> tuple[Vec2, Vec2] | None:
     """Find closest points on separated rectangles for the signed TST D_y term."""
+    if not (_valid_box(a) and _valid_box(b)):
+        raise ValueError("Clearance requires finite boxes with positive dimensions")
     if _gap(a, b)[0] <= SPACE_TOLERANCE_M:
         return None
 

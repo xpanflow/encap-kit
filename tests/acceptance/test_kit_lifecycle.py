@@ -192,5 +192,30 @@ class TestLifecycle(unittest.TestCase):
                 self.assertIsNone(row["result"]["kpis"]["v_impact"]["value"])
 
 
+    def test_nonfinite_road_measurements_are_recorded(self):
+        from encap_kit import get_catalog
+
+        catalog = get_catalog(family_ids=["lane.RoadEdge"])
+        case_id = catalog["cases"][0]["case_id"]
+        state, job = next_job(init_testbench(catalog, testbench_id="road", seed=1, case_ids=[case_id]))
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value):
+                result = stop_job(state, job["job_id"], JobMeasurements(
+                    prediction_color="Red",
+                    native_kpis={
+                        "min_dtle": {"value": value, "unit": "m"},
+                        "dtle_t_end": {"value": -0.10, "unit": "m"},
+                        "lav": {"value": -0.4, "unit": "m/s"},
+                    },
+                ), "completed")
+                with self.assertRaisesRegex(JobStopError, "invalid_kpi"):
+                    result.raise_for_error()
+                row = complete(load_testbench(dumps_json(result.state)))["matrix"][0]
+                self.assertEqual(row["status"], "failed")
+                self.assertIsNone(row["result"]["prediction_color"])
+                self.assertEqual(row["result"]["kpis"]["min_dtle"], {"value": None, "unit": "m"})
+                self.assertEqual(row["result"]["kpis"]["lav"]["value"], -0.4)
+
+
 if __name__ == "__main__":
     unittest.main()

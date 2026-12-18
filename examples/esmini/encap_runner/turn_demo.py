@@ -14,7 +14,7 @@ from encap_kit.contracts import COPYRIGHT, dumps_json
 from encap_kit.scenarios.turning import materialize_e64
 
 from .controllers.turn_brake import BrakeProbe
-from .evidence import digest
+from .evidence import digest, matches_esmini_metadata
 from .osi_worker import MAX_MESSAGE_BYTES, bind_roles, load_engine, osiparser
 from .scheduler import _osi_frames, installed_library, read_json, write_bytes, write_json
 from .turn_measure import measure, samples
@@ -152,7 +152,11 @@ def replay(work: Path, library: Path) -> dict:
     manifest = read_json(work / "manifest.json")
     baseline = materialize_e64(closed_loop=manifest["purpose"] == "closed_loop")
     expected = json.loads(baseline["manifest.json"])
-    if any(manifest.get(key) != value for key, value in expected.items()):
+    # The original standalone turn probe did not have lifecycle versions.
+    if "versions" not in manifest:
+        expected.pop("versions")
+    if (not matches_esmini_metadata(manifest.get("esmini"), expected.pop("esmini"))
+            or any(manifest.get(key) != value for key, value in expected.items())):
         raise ValueError("E64 manifest does not match the frozen wheel inputs")
     step_s = manifest["step_s"]
     if step_s not in (.01, .005) or manifest["end_reason"] != "completed" or (

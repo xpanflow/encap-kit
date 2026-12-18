@@ -91,9 +91,9 @@ def installed_library() -> tuple[Path, Path]:
 
 
 def _frozen_bundle(job: dict, state: dict, purpose: str) -> dict[str, bytes]:
-    bundle = materialize(job, purpose=purpose, testbench_id=state["testbench_id"], seed=state["seed"])
+    bundle = materialize(job, purpose=purpose, testbench_id=state["testbench_id"], seed=state["seed"],
+                         versions=state["versions"])
     manifest = loads_json(bundle["manifest.json"].decode())
-    manifest["versions"] = state["versions"]
     if job["family_id"] == CCRS and purpose == "closed_loop":
         if is_fcw(job):
             signal = fcw_sidecar(manifest, state["ccrs_fcw_alerts_ns"])
