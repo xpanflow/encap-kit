@@ -4,6 +4,7 @@ ENCAP Kit is a Python package for generating Euro NCAP 2026 virtual test scenari
 
 The package requires Python 3.12 or later. The source catalogue contains 1,281 test rows, and the Kit implements 237 rows across six crash avoidance and lane support families.
 
+- [Install and generate a scenario](docs/user-guide.md)
 - [I71 validation results](docs/validation.md)
 - [Asset and parameter coverage](data/README.md)
 - [Licenses and sources](THIRD_PARTY_NOTICES.md)
