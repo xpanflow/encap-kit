@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Xiao Pan. All rights reserved.
+name: Kit validation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CHECK_MODE: ${{ (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')) && 'r08' || 'quick' }}
+    steps:
+      - name: Check out the source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+      - name: Install esmini system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgl1 libx11-6 libxrandr2 libxinerama1 libfontconfig1
+      - name: Build and verify the installed Kit
+        run: bash tools/ci_checks.sh "$CHECK_MODE" "$RUNNER_TEMP/encap"
+      - name: Upload the regression summary
+        if: env.CHECK_MODE == 'r08'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: r08-summary
+          path: ${{ runner.temp }}/encap/r08/summary.json
+          if-no-files-found: error
+          retention-days: 7

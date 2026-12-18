@@ -34,4 +34,19 @@ Install the [esmini dependencies](../examples/esmini/README.md) in the wheel env
 
 The esmini tests use the locked binary and validate report output, replay, and evidence integrity. They exercise six families, External AEB, custom speeds, and interrupted jobs using fresh local output directories.
 
+## Run the validation workflow locally
+
+The [GitHub Actions workflow](../.github/workflows/validation.yml) runs the quick checks for pull requests and pushes to main. Run it manually to check the full R08 matrix. Version tags also run the full check.
+
+On Linux x86_64 with the esmini system libraries installed, choose a new output directory outside the checkout.
+
+```bash
+bash tools/ci_checks.sh quick /tmp/encap-quick
+bash tools/ci_checks.sh r08 /tmp/encap-r08
+```
+
+The full check also runs the esmini acceptance tests, including interruption recovery and evidence tampering. It verifies all 237 cases, compares both sets of input assets per case, and reads back the two Excel reports. KPI values are compared to the reference measurements with a small numerical tolerance. Case identities, assets, prediction values, and fills are compared exactly. To replay a prior sealed project, append `--historical-project /path/to/project` to the full command.
+
+The workflow uploads only the full check's `summary.json`. The output directory keeps the locally generated workbooks, manifest, and captures for diagnosis. See the [technical results](validation.md) for the reference counts.
+
 Copyright (c) 2026 Xiao Pan. All rights reserved.
