@@ -42,6 +42,8 @@ python -m encap_runner.aeb_demo --reference-run "$project" \
 python -m encap_runner.aeb_demo --replay-run "$work/aeb-slow/I71"
 ```
 
+The baseline option runs without braking for comparison. This result is excluded from prediction template export.
+
 The external controller predicts when the two vehicle outlines will overlap. It waits for the configured response delay before applying brakes. The default deceleration limit is 5 m/s² and the brake ramp limit is 15 m/s³. These limits and the available target observations affect whether the vehicle can stop in time.
 
 With the example's default ground-truth observations, the 0.55 s response avoids contact. At 1.15 s the test vehicle hits the target at about 16.15 km/h. The example records the trigger, brake command, actual deceleration, and collision measurements. See the [I71 validation results](../../docs/validation.md).
@@ -59,8 +61,10 @@ python -m encap_runner.speed_experiment replay "$matrix"
 python -m encap_runner.speed_experiment replay "$experiment"
 ```
 
+Replay accepts the original output directory or the result directory printed by the command. You can rename or move the whole output directory.
+
 At 30 km/h the CCRs example selects matrix cell G5. At 32.5 km/h it adjusts the starting positions through the scenario's existing timing equations and checks actual speed in both the nominal trace and the closed-loop OSI capture. Its assessment records avoidance, impact speed, and impact time. Its case ID ends in `.engineering-325` and it has no prediction color or workbook address. Other speeds follow the same rule based on whether there is a matching reference row.
 
-The CCRs reference rows use a stationary target and 50% overlap. The CCCscp reference uses a 70 km/h target at the crossing. Use the same initial speed in two runs to compare braking delay on its own.
+The CCRs reference rows use a stationary target and 50% overlap. The CCCscp speed comparison uses a 70 km/h target approaching from the near side at every speed. For matrix speeds it keeps a ReferenceDriver run alongside External AEB so the result can show the change in impact speed. Use the same initial speed in two runs to compare braking delay on its own.
 
 Copyright (c) 2026 Xiao Pan. All rights reserved.

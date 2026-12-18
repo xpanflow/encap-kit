@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 from shutil import move
 from tempfile import TemporaryDirectory
+from uuid import uuid4
 import xml.etree.ElementTree as ET
 
 from encap_kit import get_catalog, materialize
@@ -24,7 +25,7 @@ from .checks import _frames, check_trace
 from .controllers.ccrs_aeb import MODEL, AebSettings
 from .controllers.crossing_control import Settings
 from .evidence import build_checksums, digest, verify_checksums
-from .osi_worker import _ControllerCapture
+from .osi_worker import _ControllerCapture, bind_roles
 from .run import check_log, expected_road, run_scenario
 from .scheduler import (
     _ground_truth_type, _measure, _nominal_field, _osi_frames, _play_closed, _profile,
@@ -35,6 +36,9 @@ from .scheduler import (
 ENGINEERING_SCHEMA = "encap-engineering/1"
 SCENARIO_TIMEOUT_S = 120
 JOB_ID = "job-001"
+RUN_RESULT = "experiment-result.json"
+# I71 always uses the near side. Seed 3 also selects the near side for I72.
+CROSSING_COMPARISON_SEED = 3
 FAMILIES = {"CCRs": CCRS, "CCCscp": CROSSING}
 SPEED_LIMITS = {CCRS: (10, 50), CROSSING: (20, 50)}
 MATRIX_CELLS = {CCRS: ("G3", "G4", "G5", "G6", "G7"), CROSSING: ("I71", "I72")}
@@ -88,8 +92,8 @@ def _experiment_row(source, tenths):
     }
 
 
-def _scenario(root, source, row, project, purpose):
-    files = materialize({**source, "job_id": JOB_ID}, testbench_id=project, purpose=purpose)
+def _engineering_bundle(source, row, testbench_id, purpose):
+    files = materialize({**source, "job_id": JOB_ID}, testbench_id=testbench_id, purpose=purpose)
     parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
     document = ET.fromstring(files["scenario.xosc"], parser=parser)
     speed = document.find("./ParameterDeclarations/ParameterDeclaration[@name='EgoSpeedKmh']")
@@ -103,6 +107,11 @@ def _scenario(root, source, row, project, purpose):
     manifest.update(case_id=row["case_id"], official_address=None, parameters=row["parameters"],
                     engineering={"schema": ENGINEERING_SCHEMA, "source_case_id": source["case_id"]},
                     asset_sha256={name: sha256(data).hexdigest() for name, data in files.items()})
+    return files, manifest
+
+
+def _write_bundle(root, source, row, testbench_id, purpose):
+    files, manifest = _engineering_bundle(source, row, testbench_id, purpose)
     root.mkdir(parents=True, exist_ok=True)
     for name, data in files.items():
         with (root / name).open("xb") as file:
@@ -130,7 +139,10 @@ def _check_closed(directory, manifest, row, library):
         frame = _ground_truth_type(library).FromString(next(stream))
     finally:
         stream.close()
-    ego, = (obj.base for obj in frame.moving_object if obj.id.value == manifest["roles"]["VUT"])
+    roles = bind_roles(frame, manifest["role_entities"], manifest["engine_object_ids"])
+    if roles != manifest["roles"]:
+        raise ValueError("Engineering OSI roles differ from the first-frame binding")
+    ego, = (obj.base for obj in frame.moving_object if obj.HasField("id") and obj.id.value == roles["VUT"])
     _check_speed(hypot(ego.velocity.x, ego.velocity.y) * 3.6, row["parameters"]["ego_speed_kmh"], "Closed-loop OSI")
 
 
@@ -178,16 +190,17 @@ def _crossing_capture(directory, manifest, library, row, reaction_s):
 def _run_engineering(project: Path, selection: SpeedSelection, reaction_s: float) -> None:
     source = selection.source
     row = _experiment_row(source, selection.tenths)
+    testbench_id = f"engineering-{uuid4().hex}"
     directory = project / "jobs" / JOB_ID
     nominal = directory / "nominal"
     executable, library = installed_library()
-    nominal_manifest = _scenario(nominal, source, row, project.name, "nominal")
+    nominal_manifest = _write_bundle(nominal, source, row, testbench_id, "nominal")
     write_json(nominal / "manifest.json", nominal_manifest)
     summary = run_scenario(executable, nominal / "scenario.xosc", nominal, nominal=True, view=False,
                            timeout=SCENARIO_TIMEOUT_S, profile=_profile(row, nominal_manifest))
     _check_nominal_speed(nominal / "trace.csv", row)
     write_json(nominal / "results.json", {"_copyright": COPYRIGHT, **summary})
-    manifest = _scenario(directory, source, row, project.name, "closed_loop")
+    manifest = _write_bundle(directory, source, row, testbench_id, "closed_loop")
     name, value = _nominal_field(row, summary)
     manifest.update({name: value}, nominal_evidence=f"jobs/{JOB_ID}/nominal/results.json",
                     nominal_result_sha256=digest(nominal / "results.json"))
@@ -199,7 +212,7 @@ def _run_engineering(project: Path, selection: SpeedSelection, reaction_s: float
     write_json(directory / "manifest.json", manifest)
     row["result"] = {"prediction_color": None, "end_reason": "completed", "kpis": kpis, "error": None}
     write_json(project / "assessment.json", {"_copyright": COPYRIGHT, "schema_version": 1,
-               "engineering_schema": ENGINEERING_SCHEMA, "testbench_id": project.name,
+               "engineering_schema": ENGINEERING_SCHEMA, "testbench_id": testbench_id,
                "reaction_s": reaction_s, "matrix": [row]})
     write_json(project / "checksums.json", build_checksums(project))
 
@@ -217,34 +230,62 @@ def run(project: Path, family: str, speed_kmh: object, reaction_s: object = 0.55
 
     case_id = selection.source["case_id"]
     settings = AebSettings(reaction_s=reaction) if family == CCRS else None
-    reference = scheduler.run(project / "reference", [case_id], aeb_settings=settings, timeout=SCENARIO_TIMEOUT_S)
+    seed = CROSSING_COMPARISON_SEED if family == CROSSING else 1
+    reference = scheduler.run(project / "reference", [case_id], seed=seed, aeb_settings=settings,
+                              timeout=SCENARIO_TIMEOUT_S)
     row, = read_json(reference / "assessment.json")["matrix"]
     if row["status"] != "succeeded":
         raise RuntimeError(f"{case_id}: {row['result']['error']}. See {reference}")
-    if family == CCRS:
-        return reference
-
-    capture = project / "external-aeb"
-    _, library = installed_library()
-    aeb_demo.run(library, reference / "jobs" / row["job_id"], capture, row, Settings(reaction_s=reaction),
-                 log_to_console=False)
-    check_log(capture / "esmini.log", expected_road(capture / "scenario.xosc"))
-    return capture
+    result = reference
+    if family == CROSSING:
+        result = project / "external-aeb"
+        _, library = installed_library()
+        aeb_demo.run(library, reference / "jobs" / row["job_id"], result, row, Settings(reaction_s=reaction),
+                     log_to_console=False)
+        check_log(result / "esmini.log", expected_road(result / "scenario.xosc"))
+    write_json(project / RUN_RESULT, {"_copyright": COPYRIGHT, "result": result.relative_to(project).as_posix()})
+    return result
 
 
 def verify_engineering(project: Path) -> dict:
     assessment = read_json(project / "assessment.json")
-    if assessment["engineering_schema"] != ENGINEERING_SCHEMA or assessment["testbench_id"] != project.name:
-        raise ValueError("Engineering assessment identity disagrees with its project")
+    testbench_id = assessment.get("testbench_id")
+    if assessment["engineering_schema"] != ENGINEERING_SCHEMA or not isinstance(testbench_id, str) or not testbench_id:
+        raise ValueError("Unsupported engineering assessment identity")
     row, = assessment["matrix"]
     verify_checksums(project, read_json(project / "checksums.json"), [row])
     selection = select_speed(row["family_id"], row["parameters"]["ego_speed_kmh"])
-    if (selection.matrix_point or row["source_case_id"] != selection.source["case_id"]
-            or row["official_address"] is not None or row["result"]["prediction_color"] is not None
-            or row["case_id"] != f"{row['family_id']}.engineering-{selection.tenths}"
-            or row["job_id"] != JOB_ID):
-        raise ValueError("The experiment is not an unscored engineering case")
+    expected = _experiment_row(selection.source, selection.tenths)
+    if (selection.matrix_point or row["result"]["prediction_color"] is not None
+            or any(row.get(key) != value for key, value in expected.items())):
+        raise ValueError("Engineering case differs from the selected speed and source case")
     return row
+
+
+def _external_aeb_assets(files: dict[str, bytes]) -> dict[str, bytes]:
+    """Apply the reference AEB scenario transform before comparing the captured assets."""
+    with TemporaryDirectory() as work:
+        source, capture = Path(work) / "source", Path(work) / "capture"
+        source.mkdir()
+        capture.mkdir()
+        for name, content in files.items():
+            (source / name).write_bytes(content)
+        scenario, map_name = aeb_demo.configure_scenario(source, capture, delay=0, removed=())
+        return {scenario.name: scenario.read_bytes(), map_name: (capture / map_name).read_bytes()}
+
+
+def _verify_bundle(directory: Path, manifest: dict, expected: dict, files: dict[str, bytes],
+                   *, runtime_fields: set[str]) -> None:
+    for key, value in expected.items():
+        if key not in runtime_fields and manifest.get(key) != value:
+            raise ValueError(f"{directory.name}: engineering manifest field differs: {key}")
+    fingerprints = {name: sha256(content).hexdigest() for name, content in files.items()}
+    if manifest.get("asset_sha256") != fingerprints:
+        raise ValueError(f"{directory.name}: engineering asset fingerprints differ from the installed Kit")
+    for name, content in files.items():
+        if (directory / name).read_bytes() != content:
+            raise ValueError(f"{directory.name}: engineering asset differs from the installed Kit: {name}")
+
 
 
 def _replay_ccrs(directory, manifest, library):
@@ -269,6 +310,28 @@ def _replay_engineering(project: Path) -> dict:
     nominal = directory / "nominal"
     manifest = read_json(directory / "manifest.json")
     nominal_manifest = read_json(nominal / "manifest.json")
+    source = select_speed(row["family_id"], row["parameters"]["ego_speed_kmh"]).source
+    assessment = read_json(project / "assessment.json")
+    testbench_id = assessment["testbench_id"]
+    files, expected = _engineering_bundle(source, row, testbench_id, "nominal")
+    _verify_bundle(nominal, nominal_manifest, expected, files, runtime_fields=set())
+    files, expected = _engineering_bundle(source, row, testbench_id, "closed_loop")
+    runtime_fields = {"asset_sha256", "roles", "controller", "nominal_evidence", "end_reason", "last_frame"}
+    if row["family_id"] == CROSSING:
+        files = _external_aeb_assets(files)
+        runtime_fields.add("duration_s")
+    _verify_bundle(directory, manifest, expected, files, runtime_fields=runtime_fields)
+    if (manifest["end_reason"] != "completed"
+            or manifest["nominal_evidence"] != f"jobs/{JOB_ID}/nominal/results.json"):
+        raise ValueError("Engineering run is missing its completion marker or nominal reference")
+    for path, key in ((nominal / "results.json", "nominal_result_sha256"),
+                      (directory / "groundtruth.osi", "stream_sha256")):
+        if manifest.get(key) != digest(path):
+            raise ValueError(f"Engineering {path.name} SHA-256 mismatch")
+    if row["family_id"] == CCRS and manifest.get("control_sha256") != digest(directory / "aeb-control.jsonl"):
+        raise ValueError("Engineering control trace SHA-256 mismatch")
+    if manifest["controller"].get("settings", {}).get("reaction_s") != assessment["reaction_s"]:
+        raise ValueError("Engineering controller reaction time differs from the assessment")
     _, library = installed_library()
     trace = nominal / "trace.csv"
     _check_nominal_speed(trace, row)
@@ -289,6 +352,12 @@ def _replay_engineering(project: Path) -> dict:
 
 def replay(project: Path) -> dict:
     project = project.resolve()
+    index = project / RUN_RESULT
+    if index.is_file():
+        result = (project / read_json(index)["result"]).resolve()
+        if result == project or not result.is_relative_to(project):
+            raise ValueError("Experiment result must be inside the output directory")
+        project = result
     if (project / "testbench.json").is_file():
         return {"replayed": scheduler.replay(project)}
     if (project / "visibility-manifest.json").is_file():
