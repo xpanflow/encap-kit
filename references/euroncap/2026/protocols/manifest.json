@@ -1,0 +1,556 @@
+{
+  "_copyright": "Copyright (c) 2026 Xiao Pan. All rights reserved.",
+  "snapshot_date": "2026-11-22",
+  "publisher": "Euro NCAP",
+  "official_index": "https://www.euroncap.com/protocols/",
+  "documents": [
+    {
+      "id": "OVERALL",
+      "title": "Overall Assessment",
+      "version": "10.1",
+      "url": "https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Overall_Assessment_v10_1_7da9b490b2.pdf",
+      "pages": 13,
+      "sha256": "ea7e4413d03c8ec963c009cc0a074e8a2b7613e6121cff903fe388155c97e137"
+    },
+    {
+      "id": "RETEST",
+      "title": "Vehicle Specification Sponsorship Testing and Retesting Protocol",
+      "version": "8.1",
+      "url": "https://cdn.euroncap.com/cars/assets/euro_ncap_protocol_vehicle_specification_sponsorship_testing_and_retesting_protocol_v81_4c3fe886c4.pdf",
+      "pages": 15,
+      "sha256": "abbf76fddfd6301f50aed3a5fa87f4ed6686c72cf5de493b2501f92a14a56572"
+    },
+    {
+      "id": "STAR",
+      "title": "Application of Star Rating",
+      "version": "2.1",
+      "url": "https://cdn.euroncap.com/cars/assets/euro_ncap_protocol_application_of_star_rating_v21_f08c0f4ba0.pdf",
+      "pages": 10,
+      "sha256": "1f3fe2d98171cca43dc1c9e508e02b74c0c8b73210e4c41ee79f92155c287608"
+    },
+    {
+      "id": "G001",
+      "title": "G 001 – Application area",
+      "version": "2.0",
+      "url": "https://cdn.euroncap.com/cars/assets/g_001_euro_ncap_application_area_and_official_languages_v20_2ef97fa85f.pdf",
+      "pages": 6,
+      "sha256": "b3ab75c8def7c8d4da289c3c8622035cb8344978dffa715901a51bfe8eeea75f"
+    },
+    {
+      "id": "G002",
+      "title": "G 002 – Euro NCAP approved laboratories",
+      "version": "1.3",
+      "url": "https://cdn.euroncap.com/cars/assets/G_002_Euro_NCAP_Approved_Laboratories_v1_3_49bfe62faf.pdf",
+      "pages": 19,
+      "sha256": "8cdf1a333df65bf068d97bf98db077e3f275b2445f214c69339cb558a3b1d9f5"
+    },
+    {
+      "id": "G003-1",
+      "title": "G 003-1 – Suppliers list",
+      "version": "4.1.1",
+      "url": "https://cdn.euroncap.com/cars/assets/g_003_1_euro_ncap_suppliers_list_v411_22ae2877ed.pdf",
+      "pages": 14,
+      "sha256": "8fb2649a6db8b72b358dc53264360df6fe1ff0eb4f1da5f588caa559b19f89bf"
+    },
+    {
+      "id": "OM",
+      "title": "Occupant Monitoring",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Safe_Driving_Occupant_Monitoring_v1_2_aebbc7361f.pdf",
+      "pages": 20,
+      "sha256": "ce0ea02130aa62a03b4ea11d4f1061e24de2e4e2ed135ff87ac951f2c1c0e6a4"
+    },
+    {
+      "id": "DE",
+      "title": "Driver Engagement",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Safe_Driving_Driver_Engagement_v1_2_ebce03a443.pdf",
+      "pages": 31,
+      "sha256": "9f54b51fbfdc1866a473ef979e7112f0bd9ae503d96b3da4c58e837cfdfb6659"
+    },
+    {
+      "id": "VA",
+      "title": "Vehicle Assistance",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Safe_Driving_Vehicle_Assistance_v1_2_b6fb486fa6.pdf",
+      "pages": 33,
+      "sha256": "196583ce2eee0516b0f259413fd1b1937ec5d539ffb23fcd80b7604a11c8ed2a",
+      "printed_body_page_to_pdf_page_add": 2
+    },
+    {
+      "id": "VT",
+      "title": "Safe Driving & Crash Avoidance – Virtual Testing",
+      "version": "1.1",
+      "url": "https://cdn.euroncap.com/cars/assets/Euro_NCAP_Supporting_Protocol_Safe_Driving_and_Crash_Avoidance_Virtual_Testing_v1_1_5ff51c1897.pdf",
+      "pages": 13,
+      "sha256": "b03e3513eea5c3d646fba5a2981b2b05e79b9cdb097f31f867d281cd466c2193"
+    },
+    {
+      "id": "AD",
+      "title": "Assisted Driving",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Assisted_Driving_v1_2_7150e4e41e.pdf",
+      "pages": 35,
+      "sha256": "98c2ce70e82f45200a7b4eb917ff7d7658344f00047e992306f124895d92cdd9"
+    },
+    {
+      "id": "SD101",
+      "title": "SD 101 – Automatic passenger airbag disabling systems",
+      "version": "1.0",
+      "url": "https://cdn.euroncap.com/cars/assets/sd_101_automatic_passenger_airbag_diasbling_v10_5fed095706.pdf",
+      "pages": 7,
+      "sha256": "0762655e624fff6593b34d29ebe032a08bcfdf6cf74205089a19011b212e1d75"
+    },
+    {
+      "id": "SD102",
+      "title": "SD 102 – CPD evaluation",
+      "version": "2.1",
+      "url": "https://cdn.euroncap.com/cars/assets/SD_102_CPD_Evaluation_v2_1_f8c3b757c5.pdf",
+      "pages": 18,
+      "sha256": "a9219f7e8323633513d593129022b8d4fba6bdf34d9ec1492467f7be7cd7149f"
+    },
+    {
+      "id": "SD103",
+      "title": "SD 103 – Occupant Stature Classification Dossier Guidance",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/SD_103_Occupant_Stature_Classification_Dossier_Guidance_v1_2_7ff7636178.pdf",
+      "pages": 13,
+      "sha256": "af0e1334bb6b110a0b88d09b66d50899f6528355d37a7f3d8534164bf5609b0c"
+    },
+    {
+      "id": "SD201",
+      "title": "SD 201 – Driver monitoring dossier guidance",
+      "version": "1.1",
+      "url": "https://cdn.euroncap.com/cars/assets/sd_201_driver_monitoring_dossier_guidance_v11_4fbc6a9531.pdf",
+      "pages": 22,
+      "sha256": "83de3c2fec329fc653c8e29a0bead995cd8c1ea64b08525836f3d49be2d6be63"
+    },
+    {
+      "id": "SD202",
+      "title": "SD 202 – Driver monitoring test procedure",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/SD_202_Driver_Monitoring_Test_Procedure_v1_2_d3420cb629.pdf",
+      "pages": 17,
+      "sha256": "eb6d9c5f203be110533c3202d41b253ac08f510ae97123974bb7996a744240df"
+    },
+    {
+      "id": "SD203",
+      "title": "SD 203 – General vehicle controls test procedure",
+      "version": "1.1",
+      "url": "https://cdn.euroncap.com/cars/assets/sd_203_driver_controls_test_procedure_v11_a8155228ca.pdf",
+      "pages": 19,
+      "sha256": "b21a7e2b23784e183f11c3da469bb0baa20d8c8b7488a7aef245a37e43baa150"
+    },
+    {
+      "id": "SD205",
+      "title": "SD 205 – General Vehicle Control Information Package Guidance",
+      "version": "1.0",
+      "url": "https://cdn.euroncap.com/cars/assets/SD_205_General_Vehicle_Control_Information_Package_Guidance_v1_0_703b886103.pdf",
+      "pages": 11,
+      "sha256": "1d8688d36a7773e4bb19afa7bd104c538275180c604b0e2b73bc769b1ebd3a39"
+    },
+    {
+      "id": "SD303",
+      "title": "SD 303 – On-Road Evaluation Sensing System & Guidance",
+      "version": "1.0",
+      "url": "https://cdn.euroncap.com/cars/assets/SD_303_On_Road_Evaluation_Sensing_System_and_Guidance_v1_0_b51dc55a2f.pdf",
+      "pages": 18,
+      "sha256": "eaf0993998ed244330fd451dfa2cada73488592527d5226757d6fd0015d88941"
+    },
+    {
+      "id": "SD304",
+      "title": "SD 304 – Speed Control Function Assessment Procedure",
+      "version": "1.0",
+      "url": "https://cdn.euroncap.com/cars/assets/SD_304_Speed_Control_Function_Assessment_Procedure_v1_0_1_89b1a8a756.pdf",
+      "pages": 7,
+      "sha256": "d6cf87d002308740b36c5db799972ea52b65729dda3d4ccdb122acb957fd2ce9"
+    },
+    {
+      "id": "AD001",
+      "title": "AD 001 – AD sensor blocking",
+      "version": "2.0",
+      "url": "https://cdn.euroncap.com/cars/assets/ad_001_ad_sensor_blocking_47d61e8ea8.pdf",
+      "pages": 10,
+      "sha256": "7947ca61d63ca80b28dec98fcbfeadacc99046ec2853ca9c5858db94af359252"
+    },
+    {
+      "id": "F",
+      "title": "Frontal Collisions",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Crash_Avoidance_Frontal_Collisions_v1_2_220d87e28a.pdf",
+      "pages": 85,
+      "sha256": "b99c59d10707fca6b9fb537ca439887c049552ea7babdc234d9f22286c814236",
+      "printed_body_page_to_pdf_page_add": 2
+    },
+    {
+      "id": "L",
+      "title": "Lane Departure Collisions",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Crash_Avoidance_Lane_Departure_Collisions_v1_2_4c2613beca.pdf",
+      "pages": 45,
+      "sha256": "cb61231fc1f838bfc7542fb32bb176030612ca608b265ed6b98f8d55dc3e48f5",
+      "printed_body_page_to_pdf_page_add": 3
+    },
+    {
+      "id": "S",
+      "title": "Low Speed Collisions",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Crash_Avoidance_Low_Speed_Collisions_v1_2_3d24fa41ea.pdf",
+      "pages": 47,
+      "sha256": "a9af3d06176120a614f1e7e50ca67b865abfd25c43f1080572f8041e7cf691cc",
+      "printed_body_page_to_pdf_page_add": 3
+    },
+    {
+      "id": "CA002",
+      "title": "CA 002 – Verification conditions for robustness layers",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/CA_002_Verification_conditions_for_robustness_layers_v1_2_c869a942dd.pdf",
+      "pages": 38,
+      "sha256": "77de393025c3ed0b770808f0c0acfc573fd7c427a711148d095e88c3e33c96e2"
+    },
+    {
+      "id": "CA003",
+      "title": "CA 003 – Field data template",
+      "version": "1.1",
+      "url": "https://cdn.euroncap.com/cars/assets/CA_003_Field_Data_Template_v1_1_e0b390aae2.pdf",
+      "pages": 13,
+      "sha256": "1297bc112390db1d3896e9817060185e0f68181f341799eae3211b77854c29aa"
+    },
+    {
+      "id": "CA004",
+      "title": "CA 004 – Data Acquisition and Assessment Criteria Calculation",
+      "version": "1.8",
+      "url": "https://cdn.euroncap.com/cars/assets/CA_004_Data_Acquisition_and_Assessment_Criteria_Calculation_v1_8_6d7c7c39f4.pdf",
+      "pages": 26,
+      "sha256": "12b777d73ee1b0d4c305c9f27655ab710d152c5482fa40414cf4ca74b5cfb506"
+    },
+    {
+      "id": "CA101",
+      "title": "CA 101 – Testing at low ambient light conditions",
+      "version": "1.0",
+      "url": "https://cdn.euroncap.com/cars/assets/ca_101_testing_at_low_ambient_light_conditions_v10_f491a0d293.pdf",
+      "pages": 24,
+      "sha256": "a8ba465def4db25b5674deb154463d61ef3c082f02e04a99507202b6f4bf0bda"
+    },
+    {
+      "id": "CA102",
+      "title": "CA 102 – Brake and accelerator characterization procedure",
+      "version": "1.0",
+      "url": "https://cdn.euroncap.com/cars/assets/ca_102_brake_and_accelerator_characterization_procedure_v10_9ea4cec342.pdf",
+      "pages": 10,
+      "sha256": "9092ed6ecc6de640414e1dbb4c1a55c8f7fb360557ce673594db8b5dfe4df0ee"
+    },
+    {
+      "id": "CA201",
+      "title": "CA 201 – Robot friction measurement",
+      "version": "1.0",
+      "url": "https://cdn.euroncap.com/cars/assets/ca_201_robot_friction_measurement_for_lss_v10_bd470497cf.pdf",
+      "pages": 8,
+      "sha256": "33cbb7b67b1a4e1868b84963bfeab68398d3f6efd129d1a2401f75e4dc299494"
+    },
+    {
+      "id": "CP_FRONTAL",
+      "title": "Frontal impact",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Crash_Protection_Frontal_Impact_v1_2_7f33c197c2.pdf",
+      "pages": 34,
+      "sha256": "2c6772c51bed81e68b83ae9c1aa58f1ed1be84e4f81665241a145d4705cb8faa"
+    },
+    {
+      "id": "CP_SIDE",
+      "title": "Side impact",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Crash_Protection_Side_Impact_v1_2_310a585f8c.pdf",
+      "pages": 38,
+      "sha256": "69cc917193554601f1ce4cfd77079a3fefde0c52719f5757e75af1a28d9a02c8"
+    },
+    {
+      "id": "CP_REAR",
+      "title": "Rear impact",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Crash_Protection_Rear_Impact_v1_2_47a249dae9.pdf",
+      "pages": 57,
+      "sha256": "8478d4d5d8c03fd5e5ced23c6c25c9f43286430a168ad4e36f1c395bbb4978dc"
+    },
+    {
+      "id": "CP_VRU",
+      "title": "Vulnerable Road User impact",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Crash_Protection_Vulnerable_Road_User_Impact_v1_2_d8859cbe57.pdf",
+      "pages": 66,
+      "sha256": "229a75da262a2b91450823780c1370584df92e474b74d12f0816fe154e6d4616"
+    },
+    {
+      "id": "CP_VT",
+      "title": "Crash Protection – Virtual Testing",
+      "version": "1.0.2",
+      "url": "https://cdn.euroncap.com/cars/assets/euro_ncap_supporting_protocol_crash_protection_virtual_testing_v102_ca63155dc4.pdf",
+      "pages": 17,
+      "sha256": "0c0b5479be01f28939edf1dbfa78d6c7e172bb6f4d26dce85f9c645abfbb97bc"
+    },
+    {
+      "id": "CP001",
+      "title": "CP 001 – Crash Protection definitions",
+      "version": "1.0",
+      "url": "https://cdn.euroncap.com/cars/assets/cp_001_crash_protection_definitions_v10_3e451a0fdf.pdf",
+      "pages": 17,
+      "sha256": "60b4f632d34d7e43b1d85d967c561fd49b84bc6dd7519c2fd8e2a04a0b83d14e"
+    },
+    {
+      "id": "CP002",
+      "title": "CP 002 – Crash Protection OEM data",
+      "version": "1.1",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_002_Crash_Protection_OEM_Data_v1_1_6e6813d9bf.pdf",
+      "pages": 20,
+      "sha256": "6a0c80b69adc2461efbdb07b735ec089d0f1a8380f516a516f1dac2f8194354d"
+    },
+    {
+      "id": "CP003",
+      "title": "CP 003 – Filming and Photography",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_003_Filming_and_Photography_v1_2_ec5c47ed50.pdf",
+      "pages": 56,
+      "sha256": "af027acc2ebf4b041382c003ab4c1a781ba86e8f3484b8ef0855178b53d1250a"
+    },
+    {
+      "id": "CP004",
+      "title": "CP 004 – VUT pre and post test actions",
+      "version": "1.1",
+      "url": "https://cdn.euroncap.com/cars/assets/cp_004_vut_pre_and_post_test_actions_v11_3cdd9a2b5a.pdf",
+      "pages": 33,
+      "sha256": "858857962ec258ab86b9bf681a72668b5040b661e6fe93b5821c3f44520e04b2"
+    },
+    {
+      "id": "CP005",
+      "title": "CP 005 – Data Acquisition and Injury Calculation",
+      "version": "1.4.3",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_005_Data_Acquisition_and_Injury_Calculation_v1_4_3_fcd5e5866f.pdf",
+      "pages": 43,
+      "sha256": "b0713f5716ffab776a13dd7e90259878d0720a4da0c3a9985ff0a4d057cad83c"
+    },
+    {
+      "id": "CP007",
+      "title": "CP 007 – Assessment modifiers",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_007_Assessment_Modifiers_v1_2_e05b3e9fd1.pdf",
+      "pages": 28,
+      "sha256": "02afcd3965146947e9d3c0424e6bc4022aae8d52aa31301d632bb9f9b4e2e27b"
+    },
+    {
+      "id": "CP008-1",
+      "title": "CP 008-1 – Child Occupant Protection",
+      "version": "1.3",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_008_1_Child_Occupant_Protection_v1_3_c6a5b1e300.pdf",
+      "pages": 28,
+      "sha256": "615fd2aeddad42cf9b01c9418670368d291ba8eaa5a58c1db3c28767524946c0"
+    },
+    {
+      "id": "CP009",
+      "title": "CP 009 – Q6 & Q10 dummies specification and certification",
+      "version": "1.3",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_009_Q6_and_Q10_Dummies_Specification_and_Certification_v1_3_8b94e60433.pdf",
+      "pages": 18,
+      "sha256": "79845a794f519843a62f9cb6fa2be5b82d95ad7991cd2b568fe2effe45b8db93"
+    },
+    {
+      "id": "CP101",
+      "title": "CP 101 – Mobile progressive deformable barrier face specification",
+      "version": "2.0",
+      "url": "https://cdn.euroncap.com/cars/assets/cp_101_euro_ncap_mobile_progressive_deformable_barrier_face_specification_v20_aedf2e32bd.pdf",
+      "pages": 20,
+      "sha256": "2fde66acd3c09676ab3ab893f86917ccfa92b26ea4acae3feba6d361cabafec1"
+    },
+    {
+      "id": "CP102",
+      "title": "CP 102 – Full width deformable barrier face specification",
+      "version": "1.1",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_102_Euro_NCAP_Full_Width_Deformable_Barrier_Face_Specification_v1_1_5b6bc92f48.pdf",
+      "pages": 9,
+      "sha256": "b2cf29ba5eb86792d0539e20c3d3f19f80b1b4cfcb9dafef888b84033f7ce31b"
+    },
+    {
+      "id": "CP103",
+      "title": "CP 103 – Hybrid III 5th specification and certification",
+      "version": "1.3",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_103_Hybrid_III_5th_Specification_and_Certification_v1_3_9a116fe929.pdf",
+      "pages": 11,
+      "sha256": "e2a12a6c7658ab52ba089b34f54f9ed4836128512037b544a3325f2217aea581"
+    },
+    {
+      "id": "CP104",
+      "title": "CP 104 – Hybrid III 50th specification and certification",
+      "version": "1.1",
+      "url": "https://cdn.euroncap.com/cars/assets/cp_104_hybrid_iii_50th_specification_and_certification_v11_5f5e2f9834.pdf",
+      "pages": 10,
+      "sha256": "b4f4191e64b0568b4f8a4d4a3b390ce9ae4db7ae35b5d819fe3708eec3e3fa8e"
+    },
+    {
+      "id": "CP105",
+      "title": "CP 105 – Hybrid III 95th specification and certification",
+      "version": "1.1",
+      "url": "https://cdn.euroncap.com/cars/assets/cp_105_hybrid_iii_95th_specification_and_certification_v11_6f87af0904.pdf",
+      "pages": 10,
+      "sha256": "65cf6d69c0ad9895a1b484b7c61e187fb41cbf7436c6ba74a0d341fc660818d5"
+    },
+    {
+      "id": "CP106",
+      "title": "CP 106 – THOR 50th specification and certification",
+      "version": "2.1",
+      "url": "https://cdn.euroncap.com/cars/assets/cp_106_thor_50th_specification_and_certification_v21_02cb4daf29.pdf",
+      "pages": 16,
+      "sha256": "2c08d6e843038698d8498d81804d18882c51320ba127da8260f2abae3aac0090"
+    },
+    {
+      "id": "CP110",
+      "title": "CP 110 – Sled test procedure knee impacts",
+      "version": "1.1",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_110_Sled_Test_Procedure_Knee_Impacts_v1_1_f6fedd9451.pdf",
+      "pages": 12,
+      "sha256": "684389d92a1d41f937a7925599818f6c9d5caa446afc2f3f581e0ed870ec7cd3"
+    },
+    {
+      "id": "CP201",
+      "title": "CP 201 – AE-MDB specification",
+      "version": "2.2",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_201_Euro_NCAP_AE_MDB_Specification_v2_2_ae245084be.pdf",
+      "pages": 33,
+      "sha256": "b1523125a35387a5dbc95678be8385f325073fd9416cc9eea0b3007af481bce5"
+    },
+    {
+      "id": "CP202",
+      "title": "CP 202 – WorldSID 50th specification and certification",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_202_World_SID_50th_Specification_and_Certification_v1_2_11488e5e9e.pdf",
+      "pages": 18,
+      "sha256": "f23df3bf79e1acd6d48d638deed969a79fc77eab6320e0c5926f55e645c7a05b"
+    },
+    {
+      "id": "CP203",
+      "title": "CP 203 – WorldSID rib loading",
+      "version": "1.0",
+      "url": "https://cdn.euroncap.com/cars/assets/cp_203_worldsid_rib_loading_v10_251fb769db.pdf",
+      "pages": 6,
+      "sha256": "b8f4f30d2c00d420448fa08be7d7b99ebb5f60bab4a8a0c94c047adeaeacecf7"
+    },
+    {
+      "id": "CP301",
+      "title": "CP 301 – BioRID UN specification and certification",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_301_Bio_RID_UN_Specification_and_Certification_v1_2_6b3f7a2399.pdf",
+      "pages": 8,
+      "sha256": "7443c89ba99969d66db764807c8d40f3a14063e54a2c7cc2b73015d896b8f039"
+    },
+    {
+      "id": "CP302",
+      "title": "CP 302 – Rear impact H-point measurement",
+      "version": "1.1",
+      "url": "https://cdn.euroncap.com/cars/assets/cp_302_rear_impact_h_point_measurement_v11_18e926283d.pdf",
+      "pages": 6,
+      "sha256": "15dd6b2afefd52d40c93327c8b6e824cff77832c3acd9710448aa5fe4141e490"
+    },
+    {
+      "id": "CP401",
+      "title": "CP 401 – VRU impactors specification and certification",
+      "version": "1.0",
+      "url": "https://cdn.euroncap.com/cars/assets/cp_401_vru_impactors_specification_and_certification_v10_10685d9a1b.pdf",
+      "pages": 9,
+      "sha256": "7c37c0a7488fe3d9ecdec3a5ed57348e84f23abac333dfa1cd83521e188e5fd2"
+    },
+    {
+      "id": "CP402",
+      "title": "CP 402 – Headform to BLE",
+      "version": "1.0",
+      "url": "https://cdn.euroncap.com/cars/assets/cp_402_headform_to_ble_v10_680ce8c434.pdf",
+      "pages": 8,
+      "sha256": "f0cdf1308e874d4d1ad75b4125e1d94f6e96385e9cd089c98c7b72cf68ad1e05"
+    },
+    {
+      "id": "CP403",
+      "title": "CP 403 – Windscreen replacement",
+      "version": "1.1",
+      "url": "https://cdn.euroncap.com/cars/assets/cp_403_windscreen_replacement_v11_964d4da0e1.pdf",
+      "pages": 4,
+      "sha256": "4dc4428bda796e477694a4e57e6025825b9607ca42960fe47c097ced23a50e7b"
+    },
+    {
+      "id": "CP500",
+      "title": "CP 500 – Sled pulse requirements",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_500_Sled_Pulse_Requirements_v1_2_10e3e86477.pdf",
+      "pages": 13,
+      "sha256": "c59c34f4ebcca5a581933fd9d7d576089c6b9dc017d7a27e8da6d9ba94b67199"
+    },
+    {
+      "id": "CP510",
+      "title": "CP 510 – Hybrid III model qualification procedure",
+      "version": "1.3",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_510_HIII_Model_Qualification_Procedure_v1_3_b7b42a3b36.pdf",
+      "pages": 34,
+      "sha256": "adf23326ddebf489d676fb4dc4c3b31064980fa150cb3f19cb2c85983b269d6e"
+    },
+    {
+      "id": "CP520",
+      "title": "CP 520 – WorldSID model qualification procedure",
+      "version": "1.0",
+      "url": "https://cdn.euroncap.com/cars/assets/cp_520_worldsid_model_qualification_procedure_v10_3d0b27acbf.pdf",
+      "pages": 26,
+      "sha256": "8b1337bdee06e96a81791fdea4827d195a56144b5a4bec89283b6d3271bf8387"
+    },
+    {
+      "id": "CP540",
+      "title": "CP 540 – Pedestrian human model certification",
+      "version": "4.2",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_540_Pedestrain_Human_Model_Certification_v4_2_260325cbf8.pdf",
+      "pages": 46,
+      "sha256": "7f6621d3c78c6f615a7f41fe279a36da7b568b5340e3b651156b89dd7db202d3"
+    },
+    {
+      "id": "CP550",
+      "title": "CP 550 – HBM qualification",
+      "version": "1.3",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_550_HBM_qualification_v1_3_1d6a427606.pdf",
+      "pages": 32,
+      "sha256": "a54e44d636a48810aea1b3265015bf46372a7d2d035888aa93b4f51f33add60b"
+    },
+    {
+      "id": "CP551",
+      "title": "CP 551 – Human body model simulations in frontal impacts",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/CP_551_Human_Body_Model_Simulations_in_Frontal_Impacts_v1_2_7b935a0b16.pdf",
+      "pages": 18,
+      "sha256": "aa0db3fe6c2bedb78cb5206bdaa02320f403856d91c40ff2c8c8b7c847a74f22"
+    },
+    {
+      "id": "POST_CRASH",
+      "title": "Post‑Crash",
+      "version": "1.2",
+      "url": "https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Post_Crash_v1_2_b04c4c3356.pdf",
+      "pages": 21,
+      "sha256": "ae2f1bf63263ea214c7f8f65e96186fef38f11fc349be780dacba337f3d7f04a"
+    },
+    {
+      "id": "PC101-1",
+      "title": "PC 101-1 – Rescue sheet guidelines",
+      "version": "2.2",
+      "url": "https://cdn.euroncap.com/cars/assets/pc_101_1_rescue_sheet_guidelines_v22_7c8ac92f40.pdf",
+      "pages": 38,
+      "sha256": "3cc05420f649379fd39dad8fa822936efea84c4841b2c55463a5fd701cf21846"
+    },
+    {
+      "id": "PC201",
+      "title": "PC 201 – eCall Euro NCAP OAD",
+      "version": "1.0",
+      "url": "https://cdn.euroncap.com/cars/assets/pc_201_ecall_euroncap_oad_v10_46c1b3f0db.pdf",
+      "pages": 18,
+      "sha256": "ae3b82ee30bea0aadec3f4f6f149e91381522f18174ad146137465ba54f858af"
+    },
+    {
+      "id": "CP502",
+      "title": "Generic Pulse for Knee Mapping Sled Test Procedure 2020 – Part III (ACEA presentation enclosed with CP 502)",
+      "version": "1.0",
+      "url": "https://cdn.euroncap.com/cars/assets/mpdb_kneemapping_generic_pulses_4_classes_d9ffa98a98.zip",
+      "pages": 8,
+      "sha256": "829a4617e7250ffaf8bf7dbf4d496a8ca1c98333d40c3f1bd6c7efe5b4eb058b"
+    }
+  ]
+}

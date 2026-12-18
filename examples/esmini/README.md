@@ -26,6 +26,8 @@ python -m encap_runner.scheduler export "$project/assessment.json" --output "$wo
 
 The scheduler runs a nominal pass to measure timing and a closed-loop pass with the reference driver. It saves the scenario, map, OSI frames, operating logs, and assessment in the project directory. For I71 the reference driver hit the target at about 20 km/h. The report records the prediction for the simulated configuration.
 
+Export the case register and its ASAM parameter distributions with `python -m encap_runner.scheduler definitions --family frontal.CCCscp --output "$work/definitions"`. Open `TestCases.xlsx` to look up IDs, parameter values, and source workbook cells.
+
 Use `scheduler run --family frontal.CCCscp` to select a whole family. Repeat `--family` to run multiple supported families. To resume an interrupted project, pass its directory to `scheduler resume`.
 
 To fill the original IVEX workbook format, generate an empty template with `python -m euroncap_rating_2026.cli crash_avoidance generate-template` in a writable directory. Pass that workbook to `scheduler export --template`.

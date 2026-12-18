@@ -1,15 +1,30 @@
 # ENCAP Kit
 
-ENCAP Kit is a Python package for generating Euro NCAP 2026 virtual test scenarios, calculating KPIs, and building engineering reports. Source assets include OpenDRIVE maps, OpenSCENARIO templates, and test parameters.
+ENCAP Kit generates Euro NCAP 2026 virtual test scenarios, calculates KPIs, and produces engineering Excel reports. Install the Python package to use it with your simulator, or run the local esmini example to see a complete test.
 
-The package requires Python 3.12 or later. The source catalogue contains 1,281 test rows, and the Kit implements 237 rows across six crash avoidance and lane support families.
+## Quick start
 
-- [Install and generate a scenario](docs/user-guide.md)
-- [esmini reference examples](examples/esmini/README.md)
-- [I71 validation results](docs/validation.md)
-- [Asset and parameter coverage](data/README.md)
-- [Licenses and sources](THIRD_PARTY_NOTICES.md)
-- [Project website and interactive examples](https://encap.xpan.dev)
+From a checkout, use Python 3.12 or later.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+python -c 'from encap_kit import get_catalog; print(len(get_catalog()["cases"]))'
+```
+
+The command prints `33`, the size of the default CCCscp catalogue. You can also install a built wheel with `python -m pip install /path/to/encap_kit-0.1.0-py3-none-any.whl`.
+
+The source catalogue contains 1,281 rows. The Kit runs 237 rows across six families. The reference regression produces 233 predictions. Four CCFtap rows without a verified protocol checkpoint have measurements and empty prediction cells.
+
+- [User guide](docs/user-guide.md)
+- [Python API](docs/api.md)
+- [esmini, External AEB, and custom speeds](examples/esmini/README.md)
+- [Protocol traceability](docs/specs/EuroNCAP-2026-Scenario-Traceability-Requirements.md)
+- [Technical validation results](docs/validation.md)
+- [Development guide](docs/development.md)
+- [License and sources](THIRD_PARTY_NOTICES.md)
+- [Project site and interactive examples](https://encap.xpan.dev)
 - [中文说明](README.zh-CN.md)
 
 Copyright (c) 2026 Xiao Pan. All rights reserved.
