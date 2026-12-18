@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<OpenSCENARIO>
+  <!-- Copyright (c) 2026 Xiao Pan. All rights reserved. -->
+  <FileHeader revMajor="1" revMinor="3" date="2026-11-29T00:00:00"
+              description="Nearside pedestrian crossing base, 10 km/h VUT" author="Xiao Pan" />
+  <ParameterDeclarations>
+    <ParameterDeclaration name="EgoSpeedMps" parameterType="double" value="2.77777777777778" />
+    <ParameterDeclaration name="EgoStartS" parameterType="double" value="199.833333333333" />
+    <ParameterDeclaration name="TargetStartY" parameterType="double" value="-5.89" />
+    <ParameterDeclaration name="Lighting" parameterType="string" value="day" />
+  </ParameterDeclarations>
+  <CatalogLocations />
+  <RoadNetwork>
+    <LogicFile filepath="../opendrive/straight.xodr" />
+  </RoadNetwork>
+  <Entities>
+    <ScenarioObject name="VUT">
+      <Vehicle name="VUT" vehicleCategory="car">
+        <BoundingBox>
+          <Center x="1.25" y="0" z="0.75" />
+          <Dimensions width="1.8" length="4.5" height="1.5" />
+        </BoundingBox>
+        <Performance maxSpeed="70" maxAcceleration="8" maxDeceleration="10" />
+        <Axles>
+          <FrontAxle maxSteering="0.5" wheelDiameter="0.6" trackWidth="1.5" positionX="2.5" positionZ="0.3" />
+          <RearAxle maxSteering="0" wheelDiameter="0.6" trackWidth="1.5" positionX="0" positionZ="0.3" />
+        </Axles>
+        <Properties />
+      </Vehicle>
+    </ScenarioObject>
+    <ScenarioObject name="EPT">
+      <Pedestrian name="EPTa-engineering" model="pedestrian_adult" pedestrianCategory="pedestrian" mass="70">
+        <BoundingBox>
+          <Center x="0.04" y="0" z="0.85" />
+          <Dimensions width="0.5" length="0.45" height="1.70" />
+        </BoundingBox>
+        <Properties />
+      </Pedestrian>
+    </ScenarioObject>
+  </Entities>
+  <Storyboard>
+    <Init>
+      <Actions>
+        <Private entityRef="VUT">
+          <PrivateAction>
+            <TeleportAction><Position><LanePosition roadId="101" laneId="-1" s="$EgoStartS" offset="0" /></Position></TeleportAction>
+          </PrivateAction>
+          <PrivateAction>
+            <LongitudinalAction>
+              <SpeedAction>
+                <SpeedActionDynamics dynamicsShape="step" dynamicsDimension="time" value="0" />
+                <SpeedActionTarget><AbsoluteTargetSpeed value="$EgoSpeedMps" /></SpeedActionTarget>
+              </SpeedAction>
+            </LongitudinalAction>
+          </PrivateAction>
+        </Private>
+        <Private entityRef="EPT">
+          <PrivateAction>
+            <TeleportAction>
+              <Position><WorldPosition x="0" y="$TargetStartY" z="0" h="1.5707963267949" p="0" r="0" /></Position>
+            </TeleportAction>
+          </PrivateAction>
+        </Private>
+      </Actions>
+    </Init>
+    <StopTrigger>
+      <ConditionGroup>
+        <Condition name="EndCollection" delay="0" conditionEdge="none">
+          <ByValueCondition><SimulationTimeCondition value="10" rule="greaterOrEqual" /></ByValueCondition>
+        </Condition>
+      </ConditionGroup>
+    </StopTrigger>
+  </Storyboard>
+</OpenSCENARIO>

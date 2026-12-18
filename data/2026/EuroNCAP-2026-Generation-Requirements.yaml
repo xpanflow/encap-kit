@@ -1,0 +1,282 @@
+# Copyright (c) 2026 Xiao Pan. All rights reserved.
+schema: euroncap.scenario-generation-requirements/1.0
+scope: Euro NCAP 2026 乘用车碰撞避免、ACC 基础矩阵及两个附加动态流程
+status: design
+sources:
+  ca: data/2026/EuroNCAP-2026-case-grid.jsonl
+  acc: data/2026/EuroNCAP-2026-acc-grid.jsonl
+  catalog: data/2026/EuroNCAP-2026-coverage.yaml
+  templates: data/2026/EuroNCAP-2026-Scenario-Templates.yaml
+  math: docs/specs/EuroNCAP-2026-Mathematical-Spec.md
+  auditor: docs/specs/EuroNCAP-2026-Scenario-Traceability-Requirements.md
+  locked_runner: third_party/esmini.lock.json
+  protocol_manifest: references/euroncap/2026/protocols/manifest.json
+  protocols: 各行为条目中的 F、L、S、VA、CA004 等 ID 关联 protocol_manifest.documents[].id，按 filename 打开本地原件，保留版本及 SHA-256。章节号按该版本定位。
+  asam_geometry: https://publications.pages.asam.net/standards/ASAM_OpenDRIVE/ASAM_OpenDRIVE_Specification/v1.8.1/specification/09_geometries/09_04_spiral.html
+  asam_junction: https://publications.pages.asam.net/standards/ASAM_OpenDRIVE/ASAM_OpenDRIVE_Specification/v1.8.1/specification/12_junctions/12_04_connecting_roads.html
+  asam_parameters: https://publications.pages.asam.net/standards/ASAM_OpenSCENARIO/ASAM_OpenSCENARIO_XML/v1.3.0/09_reuse_mechanisms/09_01_parameters.html
+
+input_contract:
+  row: case_id 是稳定的矩阵索引。保留输入 JSONL 的完整原始参数对象、原单位、family_id、variant、source_section、range（若提供）和文件散列。
+  join: 依 auditor 的 logical_id、feature、template 和该行的 zone 选择行为；template 是 behavior_requirements 下的键。适用的协议条款由来源文档 ID 和 source_section 共同确定。
+  public_entry: 53 个基础逻辑入口关联 1281 行；两个附加流程直接按 task ID 绑定，电子表格预测单元格和 case_id 留空。
+  value_selection: 枚举矩阵提供的联合元组。保留合法的负百分比、125% 和速度为零的格。由一个格派生的镜像、校准及鲁棒性运行分别记录 run_id 与派生条件。
+  field_semantics:
+    ego_speed_kmh: 名义自车协议测点速度
+    ego_set_speed_kmh: ACC 表显设定值；用实测入窗车速求实际间距和减速量
+    target_speed_kmh: 根据角色和阶段解释为目标规定速度，包括静止时的零
+    reverse_speed_kmh: 非负倒车速率；车体纵向速度为负，挡位记为倒挡
+    lateral_speed_mps: 侧向速率大小；镜像和偏移侧决定有符号方向
+    lead_sov_speed_kmh: 切出前车 SOV 的规定速度
+    exposed_target_speed_kmh: 切出后暴露的静止目标速度
+    design_ttc_s: 协议指定时刻、实体对和参考点下的名义 TTC
+    initial_state: 例如 standstill，启动由触发条件及车型表征决定
+    initial_condition: CPMFC 的 d1/d2 分支，对应车型的蠕行表征
+    initial_distance_m: 按适用图测量的起始间距，保留起止参考点
+    rear_gap_m: 按家族绑定到倒车所测的车尾距离或 CBDA 后方遮挡车间隙
+    lighting: 配套目标可见性、灯光与场地条件
+    turn_side: 相对于该协议的近侧或远侧转向，映射至试验场的实际手性
+    target_direction: 相对于指定自车入弯方向的同向或反向
+    nominal_test_function: 若有，核对该行 nominal_function 和源协议；保留 OEM 实际验证模式另列
+    impact_location_pct: 从指定边界点的 0% 向 100% 插值
+    nominal_impact_location_pct: ACC 表列名义位置
+    constraint_impact_location_pct: Frontal 行顶层的附加命中约束；速度列格同样可能有此约束
+  required_external_inputs:
+    - 带版本及坐标基准的 VUT 轮廓、轴距、前后悬、轮胎外缘、门铰链及适用车门轮廓
+    - 协议指定的实物靶、协议几何包络和测量参考点，记录靶版本及载体数据
+    - 需要角色或侧别随机选择时提供实际抽选结果，绑定配置及种子
+    - 按条款绑定车辆表征、踏板/挡位、机器人释放、照明、材料、传感器与 HMI 通道
+  missing_input: 对应变体列出缺项、源条款以及受影响输出。可独立验证的地图、几何与运行继续完成。
+
+frames:
+  units: {length: m, time: s, heading: rad, speed: m/s, acceleration: m/s^2, curvature: 1/m, impact_location: percent}
+  conversions: {speed_mps: 'speed_kmh / 3.6', angle_rad: 'angle_deg * pi / 180'}
+  global: 记录试验图的原点和基准航向。汽车/摩托正交横穿及转弯按 F §1.1.2 使用标线路口的几何中心；保存与 OpenDRIVE 世界坐标的刚体变换。
+  body: 车体 x 向前，y 向左，z 向上。为 OSI 中心、控制点、测量原点及表面特征点分别存局部坐标。
+  road: OpenDRIVE 的 s 沿参考线正向递增，t 指向参考线左法向。每个角色另存路径弧长 l、车体朝向和驶经道路 s 的增减方向。
+  transform:
+    pose: 'p_A(t) = p_B(t) + R(psi_B(t)) * (b_A - b_B)'
+    velocity: 'v_A = v_B + yaw_rate * J * R(psi_B) * (b_A - b_B); J*(x,y) = (-y,x)'
+    domain: 平面刚体。含坡度、超高、俯仰或侧倾时使用完整三维姿态和角速度叉乘。
+  handedness: 分别登记 traffic_side、steering_wheel_side、approach_side、turn_direction、reference_edge_0。允许镜像时局部 (x,y,psi,k) 变为 (x,-y,-psi,-k)，重新绑定车道、门、灯、偏离侧和测点。
+  percentages:
+    equation: 'p(q) = a0 + (q/100) * (a100 - a0)'
+    anchors: Frontal 前脸宽从 near 至 far，适用车侧长从车尾至车头。Low Speed 的车宽端点按 S §1.2.2 的右至左。每行明确 vehicle_id、face、a0、a100 和目标对准的参考点。
+    outputs: [nominal_design_point, no_intervention_first_contact, actual_first_contact]
+    avoided: 实际避免时 actual_first_contact 保持空，保存独立的避免判定与窗口结束证据。
+
+opendrive:
+  compatibility: 路网静态资产绑定源文件、版本与 SHA-256。当前基准导出 OpenDRIVE 1.6、OpenSCENARIO XML 1.3。使用高版本参考文档时逐项核对所用要素与实际 XSD、锁定运行器。
+  plan_view:
+    definitions: 'T=(cos(psi),sin(psi)), N=(-sin(psi),cos(psi)); dr/ds=T, dpsi/ds=kappa'
+    primitives:
+      line: 'kappa=0; r(u)=r0+u*T0, psi(u)=psi0'
+      arc: 'kappa=k!=0; psi=psi0+k*u; r=r0+((sin(psi)-sin(psi0))/k,(cos(psi0)-cos(psi))/k)'
+      spiral: '0<=u<=L; k=k0+(k1-k0)*u/L; psi=psi0+k0*u+(k1-k0)*u^2/(2*L); r=r0+integral_0^u (cos(psi),sin(psi)) du'
+    length_from_turn: 'arc: L=abs(delta_psi/k); spiral: L=2*delta_psi/(k0+k1) if k0+k1!=0; otherwise use prescribed L and verify the integrated turn'
+    continuity: 每一段以下一段开始处的共同端点和切线连接。涉及转向的缓和段记录曲率接缝残差；从表中给定半径、角度计算的舍入残差单独列出。
+    interpolation: 轨迹为采样折线时，对有曲率段根据独立验证误差预算细分；记录最大弦偏差、航向偏差和分段步长。
+  lanes:
+    widths: 'w_i(ds) = a+b*ds+c*ds^2+d*ds^3; ds 从当前宽度记录起点计。车道偏移基线按有效 laneOffset 计算。'
+    lane_center: '对一侧连续车道，自内向外编号。t_i=laneOffset+sign(laneId)*(sum(widths of inner lanes)+w_i/2)。需另加的轨迹偏置按指定参考帧换算。'
+    metric: 'p(s)=r(s)+t(s)*N(s); dl/ds=sqrt((1-kappa*t)^2+(dt/ds)^2)；平面车道匀速时据此计算 l(s) 和到达时间。'
+    markup: 描述中心线、标线两边缘、铺装边界、路缘类别和交通方向。标线宽与车道宽均使用具体场景条款给的测量方式。
+  junction:
+    materialize: 写入进/出口道路、connectingRoad、connection 和 laneLink。对每条测试路线按实际驾驶方向遍历 incoming lane → connector lane → outgoing lane，并校验接触端。
+    invariants: [road_and_lane_ids_resolve, directed_route_exists, positive_width_on_drivable_path, world_position_continuity, heading_continuity_in_direction_of_travel]
+    bounds: 记录数值积分/导出误差预算和每个接缝的实测残差。超出预算需定位 road_id、lane_id、s，随地图保存诊断。
+    residuals: '先根据 contactPoint 与实际行驶方向计算相接车道中心的入场末点和出场起点及切线。e_p=norm(p_out-p_in)，e_h=atan2(sin(h_out-h_in),cos(h_out-h_in))，按各自预算核对。'
+  regions:
+    straight: 纵向及道路边界平直段、按工况需要的平行/对向试验道，与需遮挡场景的停车标志位。
+    intersection: 四向进出口与可遍历的连接道；记录路口原点、入场稳定段、转弯和起步停车锚点。
+    lane_edge: 根据 L §1、§3 与附录 A 设置物理边缘/标线边缘、车道内侧法向、乘客侧边缘和邻接外部区域。
+    parking: 满足倒车起始间隙、蠕行段、开门扫掠、自行车活动区与遮挡车净距。
+    s_bend: 单车完整双弯；ACC 弯道 CCRs/CMRs 单独定位于第一弯。
+  sizing: '沿有向路线的可用长度至少覆盖初始部署、协议的加速/稳定段、冲突区和退出窗口的参考点行程加包络。按 l(t)=l0+integral v_path dt 对全时间窗验算。'
+  isolation: 对每个被激活的实体扫掠包络及需要的传感器可视范围进行分区检查。未启用的角色应从运行器实体、碰撞和 OSI 中缺席。
+  representation: 道路和固定设施单一 ID 写入 XODR。目标、可动遮挡车、车辆状态和触发动作写入 XOSC。照明/材质的传感器响应由相应模型或实测证据验证。
+  source_sections: ['math / 地图几何及坐标契约', 'math / 参考点、方向及撞击位置', 'ASAM OpenDRIVE / connecting roads and spirals']
+
+motion_and_contact:
+  constant_acceleration:
+    advance: 'u(t)=u0+a*dt; l(t)=l0+u0*dt+0.5*a*dt^2'
+    piecewise: 顺序积分加速、稳速、减速和静止段；跨越停车时刻分段积分，之后保持静止。倒车时明确车体有符号速度和所选路线的正向。
+  nominal_phase:
+    constraint: '选择指定参考点在 t_star 满足 P_ego(t_star,q)=P_target(t_star,ref)；点落在边/曲线上时用相应的点-线约束和可行接触区间。'
+    inversion: 'l_i0 = l_i_star - integral(t_i0,t_star,u_i(t) dt)'
+    validation: 保存解的活动角色、初始姿态、起止弧长、解的残差、单位和可行区间。正向积分复核双向拓扑、几何、稳定段和时间窗口。
+  longitudinal:
+    gap: 'g=(p_target_ref-p_ego_front) dot T_ego，取适用参考面；有向纵向闭合速度 c=(v_ego_front-v_target_ref) dot T_ego。'
+    ttc: 'ttc=g/c 对 g>=0 且 c>0 的有效同走廊情形定义；thw=g/u_ego 对 u_ego>0 定义。'
+    crossing: '各自在本车路径上量剩余有向弧长 d_V、d_T。在规定稳态窗口 e_scp=d_V/u_V - d_T/u_T。另用参考点实际过同一冲突位置的两个时刻验收。'
+    stopped: 静止或尚未稳定时，按独立速度时间律或事件时刻求到达时间。
+  front_axle:
+    known_yaw: 'R_axle=F_axle-wheelbase*(cos(yaw),sin(yaw))'
+    bicycle_nominal: '无后轮侧滑，前轴弧长 l 为自变量；d(yaw)/dl=sin(theta_front_path-yaw)/wheelbase。指定初始车身航向，积分后重建后轴。'
+    measured: 对逐帧实测车辆重建前轴并与协议前轴路径投影对比；车型有侧滑或后轮转向时使用适配的动力学。
+  measurements:
+    event_crossing: '若同一有效区间内 z0<z*<=z1，t*=t0+(z*-z0)*(t1-t0)/(z1-z0)。等于阈值的平台段和数据缺口需按该事件定义单独处理。'
+    contact: 连续变换两车的协议轮廓。先用扫掠包围盒筛候选时间段，再对区间内位姿与几何求首次接触，包括端点之间的擦碰和切触。用时间分辨率及误差上界核验，记录包络版本。
+    overlap: '在同一时刻对凸平面轮廓 A、B，取两多边形所有边的单位法向 n；令 gap(n)=max(min(B·n)-max(A·n),min(A·n)-max(B·n))。若所有 gap(n)<=0 则轮廓相切或相交。非凸形先分解为凸部分，坡面或高度不同的构型须核对高度或使用三维轮廓。'
+    interpolation_guard: '对扫掠检测采用连续碰撞算法或带速度/转动上界的区间细分。若可证明区间起点净距 D0 > dt*(Vrel_max+abs(wA_max)*RA+abs(wB_max)*RB)，则整个区间没有接触；RA/RB 为从旋转参考点至最远轮廓点的半径。不能排除接触的区间需继续求解或返回分辨率不足。'
+    dtle: 'q 是受测车轮外缘、b(s*) 是相关边缘的最近点、n_in 指向车道内部；D=(q-b(s*)) dot n_in；窗口内保存 min(D)，越界为负。'
+    endpoint: 输出协议终止条件、碰撞前左极限速度与时间戳；有效避让需完整观测窗口。碰撞标记、名义撞点、几何可见与模型检测分别保存。
+  source_sections: ['math / 让参与者在正确位置、正确时间相遇', 'math / 数学输入与坐标约定', 'CA004 §§3.1–3.4']
+
+behavior_requirements:
+  longitudinal.xosc:
+    sources: ['F §§1.2.5, 3.1.1, 3.2.1', 'VA §§2.1–2.3', 'math / 每个协议场景的方程和数据绑定', 'math / ACC 共用的建模与计算']
+    static: 同向或对向平直车道。弯道 CCRs/CMRs 依 zone_resolution 的精确 variant 放置，停车目标和遮挡选项按行布置。
+    role_reference:
+      GVT: CCRs/m/b 用靶车尾中心；CCFhos 对向靶用 F §1.2.5.3 的前缘参考。靶在自车纵轴的投影速度带符号。
+      EMT: CMRs/b 用后轮最后点；ACC 直线 CMRs 的静止 GVT 与 EMT 的相邻车道布置或同车道布置分别保存。
+      vulnerable: 纵向 CPLA 用相应靶箱后端中心，CBLA 用后轮最后点。按行取目标速度、昼夜和偏置。
+    branches:
+      stationary: 'u_target=0；g0=u_ego*tau 用于符合纵向匀速条件的名义几何。弯道沿实际车辆路径和包络反求靶位置。'
+      moving: 'u_target 固定且与自车同向时 g0=(u_ego-u_target)*tau。CCFhos 按目标在本车纵轴的负向分量计算。'
+      braking_ca: '在 CCRb/CMRb 的 T0 前稳定同速；T0 时 g0=u0*1.0s，T0+1s 靶开始制动，至 T0+2s 达到 -4 m/s²。按选定参考减速度曲线积分。'
+      braking_acc: '以行内表显设定及目标速度建立稳定跟车，再按该 VA 条款令目标以 4 m/s² 减速。u0 转 m/s，h=min(max(t-tb,0),u0/4)，制动行程 u0*h-2*h^2。释放纵向控制给 DUT。'
+      curved_acc: 第一弯车道内以 GVT 后角或 EMT 后轮最后点接触入口直线延长线为几何约束，按目标姿态求弧长。曲线 TTC 采用参考点轨迹。
+    feature_split:
+      AEB: 记录有效窗口及独立的自动制动通道，终点用实际干预或适用终止事件。
+      FCW: 按该族及 OEM 申报选择警告测量、警后机器人制动或允许的 AEB 验证分支；保存首次规定类型告警、实际制动来源及可用记录。
+      ACC: 保留跟车挡位、表显设速、真实速度、ACC/AEB 控制权交接。测得的实际降速只归入对应的控制阶段。
+    required_checks: [signed_closing_speed, impact_anchor_and_offset, timing_before_intervention, window_end_reason]
+
+  crossing.xosc:
+    sources: ['F §§1.2.3, 3.1.3, 3.2.3; figs 3-9–3-14, 3-22–3-27', 'S §§3.1.1–3.1.2, 3.2.1.1', 'CA102', 'math / 正面碰撞避免的 21 套方程绑定与 912 个名义测试格']
+    route: VUT 直行；按图分别建立目标自己的路线、参考点与方向。CCCscp/CMCscp 名义方向夹角 90°，逐车道验证穿过路口。行人/单车按其直道场景布置选择参考轴。
+    car_motorcycle:
+      frontal.CCCscp: 同步 GVT 来向一侧从车尾量起 75% 的侧面点与 VUT 前脸 50% 点。
+      frontal.CMCscp: 同步 EMT 前轮最前点与 VUT 车侧从尾量起 90% 的位置。
+      approach: '进入稳态前目标加速度 >1 m/s²，随后有 0.5 s 稳定段。用 F §1.2.3 的 SCP 时间误差检验适用窗口，容差 ±0.1 s。'
+      obstruction: Standard 来靶侧设置三辆平行停车遮挡物，相邻净间隔 1 m；停车车缘与 VUT 路线的横向距离按近侧 2 m、远侧 5.5 m 取值。车型次序和包络按 F §3.1.3、附录 B。Extended 去除该组遮挡物。
+    pedestrian_cyclist:
+      CPNA_CPFA: 成人 H 点对准该行名义前脸位置。按各自图配置起点、目标速度、方向和昼夜。
+      CPNCO: 使用儿童 H 点、图 3-24 的两辆遮挡车及其布局。按适用图检查儿童加速区及可见区。
+      CBNA_CBFA: 曲柄中心对准规定前脸位置；按各自图布置停车车、目标加速段和稳态距离。
+      CBNAO: 按图 3-26 布置遮挡、出现位置和冲突点。以目标运动表达实际暴露时序。
+    starting_from_standstill:
+      provision: CA102 无目标表征取得同车型、挡位、踏板配置下从起步事件到指定位置的平均时间 T_reach。
+      solve: '在靶稳态时，以 d_target/u_target=T_reach 触发车辆起步；求解 VUT 停车位置和目标开始时刻。保留表征运行及适用条件。'
+      locations: S §3.1.1/§3.1.2 的 CCCscp/CMCscp 从距名义冲突点 2.9 m 的初始位置起步。CBNAO SfS 的车头到自行车轨迹的净距取该行 initial_distance_m，并按 S §3.2.1.1 配置近侧遮挡。
+    required_checks: [active_role_set, approach_side, arrival_times_at_reference_points, nominal_impact_surface, occlusion_geometry, source_lighting]
+
+  turn_across.xosc:
+    sources: ['F §§1.2.1, 1.2.4–1.2.5, 3.1.2, 3.2.2', 'S §§1.2.1, 3.1.3–3.1.4', 'CA102', 'math / 地图几何及坐标契约', 'math / 计算、校验和计分例']
+    reference_path: 以 VUT 前轴中心建立入场直线、缓和曲线、圆弧、缓和曲线和出场直线。目标沿其条款给定的路线独立直行。
+    path_table:
+      source: F §1.2.4，S §1.2.1；实际速度格及方向适用条件由各行和图决定。
+      parameters: [turn_side, path_speed_kmh, outer_radius_m, inner_radius_m, spiral_turn_deg, arc_turn_deg]
+      tuples:
+        - [farside, 10, 1500, 9, 20.62, 48.75]
+        - [farside, 15, 1500, 11.75, 20.93, 48.14]
+        - [farside, 20, 1500, 14.75, 21.79, 46.42]
+        - [nearside, 10, 1500, 8, 22.85, 44.30]
+      selection: 适用的 25 km/h 格采用 20 km/h 路径；转弯 SfS 使用远侧 10 km/h 的几何。几何模板与车速时间律分开保存。
+    branches:
+      CCFtap_CMFtap: 对向 GVT 前缘或 EMT 前轮最前点与 VUT 前宽 50% 对齐。在指定靶车位置插值，核对 VUT 前端规定纵向位置及前轴轨迹。80 km/h 的补充检查点若无获认可来源则记录缺项。
+      CPTA: 前轴路径按 n/f 选形，s/o 指目标相对于入弯前 VUT 的方向。按图放置行人 H 点并关闭转向灯。
+      CBTA: 按方向、近远转和矩阵点分开核对 EBT 前轮、VUT 前/侧碰面，含 75% side；按 F §§1.2.5、3.2.2.2 图示保存两端的定义，允许的行由 JSONL 决定。
+      indicator: CCFtap/CMFtap/CBTA 按相应条款相对 Tsteer 触发；记录触发命令与实际灯状态。
+      SfS: VUT 转入路口至规定远侧前角停车锚点，停稳、按 CA102 表征重启；靶在相邻反向车道直行。保存停车锚点的几何误差、释放及重新起步时刻。
+    required_checks: [front_axle_curve_error, transformed_control_point, target_checkpoint_error, turn_direction_and_indicator, stopping_anchor_if_SfS]
+
+  target_lane_change.xosc:
+    sources: ['F §3.1.1.2', 'VA §§2.1.4–2.1.5, 2.2.4–2.2.5', 'math / ACC 共用的建模与计算']
+    map: 两条相邻车道及按工况配置的反向线路。对每个图记录起始车道、换道方向、横向位移、曲线、纵向换道长度及指定终端姿态。
+    branches:
+      CCFhol: VUT 对向，GVT 由 SOV 后方驶出超车。按图和被 F §3.1.1.2 引用的锁定轨迹版本求初始位置、横移 3.5 m 和终端 TTC。需保留每对速度、撞击偏置的曲线来源。
+      GVT_cut_in: 换道完整横移 3.5 m；在 GVT 后部中心进入 VUT 车道中心的终点计算名义 gap=(u_V-u_T)*design_ttc_s，沿规定曲线反算起点。
+      EMT_cut_in: 部分切入横移 2.5 m；终点为 EMT 后轮到达 VUT 对应 25% 位置。结合终点偏置、航向、源表曲线和时距约束求解。
+      cut_out: 'SOV 起切时，SOV 前端至静止暴露目标后参考点的 gap=(u_SOV-u_exposed)*design_ttc_s。SOV 完整横移 3.5 m。分别记录 SOV/target 的设计关系、VUT/SOV 的实测跟驰关系及 VUT/target 的性能。'
+    curve_check: 校验积分的纵横向位移、曲率和两端姿态；相同 L/R 配不同横移量时，若曲线形状依据缺失则记录来源缺项。
+    required_checks: [target_identity, active_roles, lane_crossing_time, reference_pair_for_ttc, actual_control_authority]
+
+  ego_lane_departure.xosc:
+    sources: ['L §§1, 3.1–3.2, 4.3.2.1 and appendix A', 'CA004 §3.2', 'CA201', 'math / 车道、运动与同步']
+    lane_geometry: 按对应线缘/铺装边缘放置参考原点、车道内法向及轮胎外缘。正常偏离由 L 附录 A.1 表构造；稳态前干预时评估 A.2 替代路径，并记录触发原因。
+    nominal_path: 'u=V/3.6, w=abs(v_lat), theta=asin(w/u), 0<=w<=u 且 u>0。按表的 d1、d2、R 实现圆弧建立和定侧速段。对适用构型解析复核 d1=R*(1-cos(theta)), d2=w*dt, d_start=W/2+d1+d2。'
+    branches:
+      RoadEdge: 向乘客侧道路边缘偏离，只激活 VUT；用该侧前轮外缘及实际物理边界量 DTLE。
+      On: 驶向相邻逆向的 GVT/EMT，使用对应目标/前轮及名义车宽落点。GVT 及 EMT 的目标线分别按距中央虚线内缘 1.5 m 和 1.0 m 放置。
+      OvU_OvI: 驾驶侧相邻同向超车，比 VUT 快 10 km/h，名义车长 25%。分别实现有意/无意变道、方向灯与方向盘释放状态。
+    handover: 路径在名义对照运行下由机器人建立。闭环时释放被测转向轴，记录释放与 TELK、TLDW、实际车轮、最近净距和后续恢复窗口。
+    required_checks: [inner_edge_definition, wheel_reference, target_path_side, dtle, minimum_envelope_distance, robot_release, driver_channels_if_claimed]
+
+  reversing_child.xosc:
+    sources: ['S §§3.2.2.1–3.2.2.2, 4.3.2', 'CA102', 'math / SfS 同步、转弯及评分事件']
+    map: 平整、足够的倒车活动区，保存目标横穿线、自车尾部初始净空与反向通行空间。
+    moving: 运动儿童从近侧出发，按矩阵的车尾间隙用 CA102 对应车型倒车速度律积分，将目标参考点相位同步至车尾规定横向位置。
+    stationary: '车尾至静止儿童的剩余净纵距在规定倒车稳态达到 TTC=2s 时应为 2*abs(u_reverse)。儿童宽度位置取当前行，记录左右朝向与静止姿态。'
+    required_checks: [reverse_gear, vehicle_heading, rear_impact_anchor, child_motion_profile, brake_hold_event_if_required]
+
+  pedal_misapplication.xosc:
+    sources: ['S §§3.2.2.3, 4.2, 5.2.2', 'CA004 §3.3.1', 'CA102', 'math / CPMFC：区分踏板动作与有效驱动需求']
+    branches: 有蠕行时 d1 取车型达到规定蠕行速度的表征距离，d2 取规定初始时间窗内速度绝对值积分。无蠕行分支按条款取 d1=1.0 m、d2=1.5 m。行内 d1/d2 是分支名。
+    timing: 'p=(p_raw-p_zero)/(p_full-p_zero)，校验有效踏板标定。TACCEL 是达到 p=0.9 的规定时刻；同时记录第一接触前后踏板、驾驶员原始需求、仲裁后有效驱动需求以及同工况松踏板基线。'
+    required_checks: [stationary_child_position, baseline_and_target_run_pair, creep_branch, real_pedal_and_drive_torque, intervention_vs_contact_time]
+
+  dooring.xosc:
+    sources: ['S §§3.2.3, 4.3.2, 5.2.3', 'math / CBDA：车门参考点及可为负的事件时间']
+    map: 静止 VUT，后方遮挡车的净距与自行车速度取矩阵行；自行车与车辆无镜外缘的横向间隙按图建模。
+    clock: 'TTC_D=((p_D-p_B) dot e_B)/u_B。p_D 为威胁侧前门最后缘参考点，p_B 为自行车最前点，e_B 为自行车前进方向，u_B>0。经过门线后 TTC_D 为负。'
+    operation: 先执行无开门操作的信息运行，再按自行车速度绑定规定操作距离做警告/保持运行。记录拉手、实际开门、保持开始/解除、告警类型和受测门。
+    required_checks: [obstruction_gap, bicycle_path_offset, front_door_reference, signed_ttc_at_measured_events, door_and_hmi_channels]
+
+  acc_auto_resume.xosc:
+    sources: ['VA §2.5', 'math / ACC 附加场景、横向辅助与限速（6 个 ID）']
+    flow: 自车和前车停稳保持，行人进入间隙、前车起步、行人离开依次建立独立事件；眼动分支检查视线偏离/回归与确认。保留系统启动后能恢复的实际事件和时间差。
+    required_checks: [standstill_hold_window, pedestrian_occupancy, measured_gaze_or_driver_confirmation_if_required, actual_resume_time]
+
+  ego_route_follow.xosc:
+    sources: ['VA §3.1.1', 'math / 地图几何及坐标契约', 'math / ACC 附加场景、横向辅助与限速（6 个 ID）']
+    route: 六段相连续，第二弯曲率符号与第一弯相反；每个弯依次为从零曲率开始的缓和段、定半径圆弧、至零曲率的缓和段。
+    sbend_segments:
+      columns: [entry_spiral_length_m, arc_length_m, exit_spiral_length_m, arc_radius_m]
+      first: [30.0, 57.1, 14.0, 787.0]
+      second: [26.0, 5.1, 39.0, 374.0]
+    run: '为 60、80、100、130 km/h 设速分别建运行；完整 S 弯仅激活 VUT，释放转向，由实际轮胎外缘轨迹测各弯 DTLE。记录长度与 A 参数表的舍入残差。'
+    required_checks: [opposite_bend_signs, segment_lengths, lane_width, target_absence, wheel_edge_trajectory, actual_steering_release]
+
+acceptance:
+  output_manifests:
+    map: [xodr_path, xodr_version, xodr_sha256, frames, zone, road_ids, lane_ids, lane_link_chain, permitted_directions, lane_edges, landmarks]
+    scenario: [logical_id, xosc, template, family_id, feature, case_id_or_task_id, variant, role_set, parameter_values_and_units, measurement_refs, expected_paths, phase_times, windows, xosc_sha256, dependency_hashes]
+    traceability: [source_dataset_sha256, source_section, protocol_id, protocol_version, protocol_pdf_sha256, source_figure_or_table, original_workbook_identifier, workbook_version, workbook_sheet, workbook_cell]
+    replay: [run_id, purpose, variant_id, simulator_build, dt_s, seed_if_randomized, source_hashes, measured_outputs, validity_status, missing_inputs]
+  criteria:
+    - 逐行按 case_id 复查完整参数和筛选条件。来源工作簿、表名与 A1 坐标一起组成 Excel 地址；记录 nominal_function 原始值。附加流程使用独立 task ID。
+    - 在目标版本的 XSD 和锁定运行器中验证文件，确认加载的是目标地图并记录其散列。另在无干预时比较实际位置、速度、预定车道/连接道与解析预期。
+    - 逐分支核验实体集合、进场稳定段、名义接触点或名义净距及条款定义的公差。项目数值积分、导出和回放容差单独保存其来源和数值。
+    - 实测 TTC 和控制交接只在适用的实体、阶段及有效通道上输出；外部数据不足时写明具体缺项。
+    - 对同一 case 的名义几何、DUT 闭环、实车配对、鲁棒层运行分别保留 run_id。Excel 逐格对照保留原始值、运行来源、单位、有效性与评分资格；人工/官方核验结果另列。
+  golden_vectors:
+    - id: crossing_I71
+      classification: 已实现的工程基准，几何和运动学测试
+      case_id: frontal.CCCscp.53edd7ceccde4e20
+      workbook: [ca_template.xlsx, 'FC - Car & PTW pred.', I71]
+      speeds_kmh: {VUT: 20, GVT: 70}
+      ego_roads: [1, 11, 2]
+      target_roads: [3, 13, 4]
+      lane_id: -1
+      dt_s: 0.01
+      nominal_conflict_time_s: 12
+      stop_time_s: 16
+      sources: [assets/2026/openscenario/crossing.xosc, assets/2026/opendrive/euroncap_proving_ground.xodr, testing/euroncap_2026/checks.py]
+    - id: far_turn_10_analytic
+      classification: 解析几何算例；起点和初航向取零，左转
+      turn_lengths_m_approx: [6.43933, 7.65763, 6.43933]
+      end_x_y_m_approx: [12.38032, 12.37816]
+      end_heading_deg: 89.99
+      source: math / 地图几何及坐标契约
+    - id: acc_cutout_G53
+      classification: SOV 向静止暴露目标的名义间距算例
+      case_id: safe_driving.ACC.GVT.CutOut.10413528ff63a179
+      workbook: [sd_template.xlsx, 'VA - ACC pred.', G53]
+      expected_gap_m: '70/3.6 * 3 = 58.333333...'
+      source: VA §2.1.5；math / ACC 共用的建模与计算
+    - id: sbend_station
+      classification: 第一弯入口至第二弯出口的参考线长度算例
+      expected_length_m: 171.2
+      source: VA §3.1.1；math / 地图几何及坐标契约

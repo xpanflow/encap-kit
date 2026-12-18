@@ -1,0 +1,1490 @@
+# Copyright (c) 2026 Xiao Pan. All rights reserved.
+# Euro NCAP 2026 passenger-car scenario coverage • research catalogue
+specification: 研究目录 1.0
+baseline: Euro NCAP 2026 passenger cars
+checked_on: '2026-11-22'
+purpose: 研发需求追溯。每行代表场景家族或证据任务，ID 由平台定义。各场景需再展开其授权矩阵、着色掩码、约束及验证选择。
+scope:
+  crash_avoidance_families:
+    frontal: 21
+    lane: 7
+    low_speed: 9
+  workbook_colour_input_slots:
+    workbook_version: 5.4.10
+    ca_template_sha256: bc974773e4c66d0dc3fb27d8ec876879f086016af99add8cdbcfdc1cab67eba8
+    scope: 六张基础预测表内允许 N/A 与颜色的去重单元格，不含鲁棒性页、核验页或重复运行
+    "FC - Car & PTW pred.": 467
+    "FC - Ped & Cyc pred.": 445
+    "LDC - Single Veh pred.": 36
+    "LDC - Car & PTW pred.": 206
+    "LSC - Car & PTW pred.": 19
+    "LSC - Ped & Cyc pred.": 36
+    total: 1209
+  lane_nominal_cells: 242
+  lane_standard_cells: 51
+  lane_extended_cells: 191
+  low_speed_nominal_cells: 55
+  counting: Frontal 按基础代码；Lane 按目标及有意/无意拆分；Low Speed 按评分矩阵。昼夜、方向、功能、校准、鲁棒性和验证运行另行展开。驾驶员接受度不计入 7。
+  limits:
+    - 已为 frontal.CCCscp.53edd7ceccde4e20 提供 XOSC、路口 XODR 和 esmini 名义轨迹回归。其余矩阵格与可执行分布待实现。
+    - 没有绑定 Excel 单元格。一切分数需要版本一致的规则、输入和独立复核。
+    - Safe Driving 包含动态家族与外部证据任务。Crash Protection、Post-Crash Safety 仅列跨域依赖。
+sources:
+  F:
+    title: Frontal Collisions
+    sha256: b99c59d10707fca6b9fb537ca439887c049552ea7babdc234d9f22286c814236
+    version: '1.2'
+    url: https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Crash_Avoidance_Frontal_Collisions_v1_2_220d87e28a.pdf
+  L:
+    title: Lane Departure Collisions
+    sha256: cb61231fc1f838bfc7542fb32bb176030612ca608b265ed6b98f8d55dc3e48f5
+    version: '1.2'
+    url: https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Crash_Avoidance_Lane_Departure_Collisions_v1_2_4c2613beca.pdf
+  S:
+    title: Low Speed Collisions
+    version: '1.2'
+    url: https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Crash_Avoidance_Low_Speed_Collisions_v1_2_3d24fa41ea.pdf
+  VT:
+    title: Safe Driving and Crash Avoidance Virtual Testing
+    version: '1.1'
+    url: https://cdn.euroncap.com/cars/assets/Euro_NCAP_Supporting_Protocol_Safe_Driving_and_Crash_Avoidance_Virtual_Testing_v1_1_5ff51c1897.pdf
+  OVERALL:
+    title: Overall Assessment
+    version: '10.1'
+    url: https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Overall_Assessment_v10_1_7da9b490b2.pdf
+  SCORER:
+    title: Euro NCAP Rating Calculator 2026
+    version: 5.4.10
+    url: https://github.com/Euro-NCAP/euroncap_rating_2026
+  CA002:
+    title: Robustness layers
+    version: '1.2'
+    url: https://cdn.euroncap.com/cars/assets/CA_002_Verification_conditions_for_robustness_layers_v1_2_c869a942dd.pdf
+  CA003:
+    title: Field data
+    version: '1.1'
+    url: https://cdn.euroncap.com/cars/assets/CA_003_Field_Data_Template_v1_1_e0b390aae2.pdf
+  CA004:
+    title: Data acquisition and assessment criteria calculation
+    version: '1.8'
+    url: https://cdn.euroncap.com/cars/assets/CA_004_Data_Acquisition_and_Assessment_Criteria_Calculation_v1_8_6d7c7c39f4.pdf
+  CA101:
+    title: Low light
+    version: '1.0'
+    url: https://cdn.euroncap.com/cars/assets/ca_101_testing_at_low_ambient_light_conditions_v10_f491a0d293.pdf
+  CA102:
+    title: Pedal characterization
+    version: '1.0'
+    url: https://cdn.euroncap.com/cars/assets/ca_102_brake_and_accelerator_characterization_procedure_v10_9ea4cec342.pdf
+  CA201:
+    title: Steering robot friction
+    version: '1.0'
+    url: https://cdn.euroncap.com/cars/assets/ca_201_robot_friction_measurement_for_lss_v10_bd470497cf.pdf
+  VA:
+    title: Vehicle Assistance
+    version: '1.2'
+    url: https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Safe_Driving_Vehicle_Assistance_v1_2_b6fb486fa6.pdf
+  DE:
+    title: Driver Engagement
+    version: '1.2'
+    url: https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Safe_Driving_Driver_Engagement_v1_2_ebce03a443.pdf
+  OM:
+    title: Occupant Monitoring
+    version: '1.2'
+    url: https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Safe_Driving_Occupant_Monitoring_v1_2_aebbc7361f.pdf
+  AD:
+    title: Assisted Driving (separate grading)
+    version: '1.2'
+    url: https://cdn.euroncap.com/cars/assets/Euro_NCAP_Protocol_Assisted_Driving_v1_2_7150e4e41e.pdf
+evidence_routes:
+  qualified_prediction: OEM dossier + 簇内模型资格 + 虚拟预测 + 抽选点虚实验证；校验格式依 VT / CA004。
+  oem_claim: OEM 申报颜色或通过状态，按协议抽验。
+  lab_verification: 实验室按协议选点实施验证，必要时结果改变后续测试和计分。
+  corner_choice: 选中的申报 corner case 使用合格 VTA 或 OEM 实车场地 ISO MME；选 VTA 时须遵守同场景证据一致性。
+  corner_track_only: 被申报的指定低速 corner case 必须提交 OEM 自有场地 ISO MME。
+  field_data: 实路感知证据，适用鲁棒性层按 CA003 等处理。
+  on_road: 规定的道路评估或观察。
+  dossier: OEM 说明、配置／性能证据或专项报告，条件由专项协议决定。
+  special_lab: 实验室专门操作、台架、车内、HMI 或道路场地试验记录。
+  engineering: 工程预评估，可使用仿真，不据此声明已获官方 VTA 资格。
+gates:
+  frontal_general:
+    source: F
+    section: '5.1'
+    condition: 默认开启、关闭方式、适用的可听 FCW；核验 CCRs 标准撞点至 20 km/h 的完全避免和 AEB 行人 CPNA-75 昼夜从 10 km/h 起的功能条件。
+  forward_dsm:
+    source: F
+    section: '5.4'
+    condition: 仅原表列明的家族、格和 DSM 申报策略应用；按具体撞点范围关联专注/未知/分心状态与 Driver Engagement，按条件决定验证驾驶员状态。
+  passive_vru:
+    source: OVERALL
+    section: 2.2.2
+    condition: Crash Protection 的 VRU impacts 至少 10 分，才可获得 Frontal 行人及自行车分。
+  range_layers_f:
+    source: F
+    section: 4–5; Appendix A
+    condition: 标准/扩展/逐场景适用层；决策控制与感知证据分开，目标层虚拟预测提供有层/无层配对。
+  range_layers_l:
+    source: L
+    section: 4–5; Appendix B
+    condition: 标准、扩展、适用鲁棒性和验证结果分别计分；感知变化要求相应实路数据。
+  lane_general:
+    source: L
+    section: '5.1'
+    condition: 默认 ELK，驾驶员可克服干预；主张 BSM 半分时 BSM 默认开启。
+  drive_acceptance:
+    source: L
+    section: 5.1.1; 5.2.1
+    condition: 方向盘反力矩及转向或轨迹修正要求；Driver State Link 有驾驶性及 Driver Engagement 得分前提。
+  bsmonroad:
+    source: L
+    section: 3.2.4.1; 5.2.3.2
+    condition: 扩展超车格 ELK 未通过时，符合条件并经实路确认的 BSM 可得半分。
+  ldw_fallback:
+    source: L
+    section: 5.2.2; 5.3.2
+    condition: 扩展道路边缘的触觉警告符合条件时可取得半分。
+  low_general:
+    source: S
+    section: '5.1'
+    condition: 涉及功能每次行程默认开启且不允许瞬时单按关闭。
+  brake_hold:
+    source: S
+    section: '5.1'
+    condition: 倒车自动制动后的松闸涉及威胁离开、驾驶员操作或标配后视摄像头条件。
+  door_config:
+    source: S
+    section: 3.2.3; 5.2.3
+    condition: 按测试车门、驾驶侧、车门类型、警告通道和保持行为判定。
+  acc_separation:
+    source: VA
+    section: '2'
+    condition: 按规定区分 ACC 及 AEB，使用设定的表显车速和跟车间距。
+  ad_engagement:
+    source: OVERALL
+    section: 2.2.1
+    condition: 有辅助驾驶系统（标配或选装）时，单独的 AD grading 之 Driver Monitoring 与 Driving Collaboration 须分别达到 50%，才能获得主评级 Driver
+      Engagement 分。
+  occupancy_ecall:
+    source: OVERALL
+    section: 2.2.1
+    condition: 座舱车辆碰撞乘员信息得分是 Post-Crash 112 eCall 潜在乘员人数得分条件。
+  acceptance_review:
+    source: OVERALL
+    section: 2.2.1
+    condition: 道路评估中不可接受的驾驶员接受度可能导致暂缓公布整车星级，保留秘书处决定。
+kpis:
+  vrel_impact:
+    unit: km/h
+    source: F
+    section: '5.2'
+    definition: 碰撞时按协议取两者纵向速度分量差。指定横穿行人／自行车的目标分量取零；发生避免时单独记录。
+  v_reduction:
+    unit: km/h
+    source: F
+    section: '5.2'
+    definition: 头对头工况的规定车速降低量，按 Fig. 5-2 分档。
+  v_impact:
+    unit: km/h
+    source: CA004
+    section: '3.1'
+    definition: 协议轮廓首次相交时的 VUT 速度，区分接触、停稳、离开路径和结束条件。
+  avoidance:
+    unit: categorical
+    source: F
+    section: '5.2'
+    definition: 按场景判据判断避免／未避免。CPTA 停稳例外须保留。
+  ttc_fcw:
+    unit: s
+    source: F
+    section: '5.2'
+    definition: 指定 FCW 功能格在警告事件的协议 TTC。需独立警告信号。
+  dtle_min:
+    unit: m
+    source: L
+    section: 5.2.2
+    definition: 前轮外沿到路缘/规定标线之有符号距的最小值，跨越为负。
+  dtle_ldw:
+    unit: m
+    source: CA004
+    section: 3.2.1.2
+    definition: LDW 发生时的 DTLE，需有时间戳的触觉警告。
+  separation:
+    unit: m
+    source: CA004
+    section: 3.2.3
+    definition: 按原始轮廓定义净距或按膨胀轮廓测接触；不得二次加 PTW 0.3 m 余量。
+  bsm_visual:
+    unit: categorical
+    source: L
+    section: 5.2.3.2
+    definition: 实路可见的盲区监测提示及适用两侧道路使用者。
+  suppression:
+    unit: categorical
+    source: S
+    section: 5.2.2
+    definition: 驱动功率/扭矩需求是否抑制至相当于释放踏板，若碰撞须证明在碰撞前达到。
+  door_info_ttc:
+    unit: s
+    source: S
+    section: 5.2.3
+    definition: 相对前门后缘，由自行车通过时刻定符号的信息提示 TTC。
+  door_warning_ttc:
+    unit: s
+    source: S
+    section: 5.2.3
+    definition: 有效多模态警告时刻对应的门区 TTC。
+  door_retention_begin_end:
+    unit: s pair
+    source: S
+    section: 5.2.3
+    definition: 保持开始和结束分别求有符号 TTC，与车门覆盖一起判分。
+  override_torque:
+    unit: Nm
+    source: L
+    section: 5.2.1.1.1
+    definition: 方向盘覆盖干预所需反力矩。
+  steering_response:
+    unit: degree; degree/s
+    source: L
+    section: 5.2.1.1.1
+    definition: 干预期间转角变化及规定速度区间下的角速度。
+  path_recovery:
+    unit: m
+    source: L
+    section: 5.2.1.1.1
+    definition: 最小 DTLE 后 2 秒的横向位置是否满足返回界限。
+  driver_state_change:
+    unit: state; s
+    source: DE
+    section: '1'
+    definition: 驾驶状态标签、系统模式和预警／干预切换；需关联 DSM 及真值。
+  acc_speed_reduction:
+    unit: km/h
+    source: VA
+    section: '2'
+    definition: 区分 ACC 独立达成的减速、其与 AEB 的交接和避免结果；按目标类型及工况分档。
+  acc_acceleration:
+    unit: m/s²
+    source: VA
+    section: '2'
+    definition: 评估 ACC 生效窗口内的减速度，保留规定时窗/容差。
+  road_feature_response:
+    unit: km/h; m/s²; event
+    source: VA
+    section: '2.4'
+    definition: 按曲线、环岛、让行交叉口、信号灯及停车标记核验显示、速度、横向加速度或距离。
+  auto_resume:
+    unit: event; s
+    source: VA
+    section: '2.5'
+    definition: 停稳跟车后，按障碍物、驾驶员视线或确认动作核验恢复。
+  sbend_outcome:
+    unit: categorical
+    source: VA
+    section: '3.1'
+    definition: 分两弯判断四轮位置、边线、第二弯的返回方向。
+  lane_change_activation:
+    unit: categorical
+    source: VA
+    section: '3.2'
+    definition: 确认驾驶员发起或对系统建议作确认，及单一横向动作能力。
+  slif_distance:
+    unit: fraction
+    source: VA
+    section: 1.2.1
+    definition: 正确显示限速里程 / 评估驾驶里程。
+  slif_event:
+    unit: fraction
+    source: VA
+    section: 1.2.1
+    definition: 正确识别申报限速事件数 / 适用事件数。
+  feature_evidence:
+    unit: categorical
+    source: VA
+    section: '1'
+    definition: 按专项协议导入功能说明、核验或评分记录。
+  speed_control:
+    unit: km/h; s
+    source: VA
+    section: '1.3'
+    definition: 按速度控制功能的设定、适配与动态性能核验。
+  dsm_evaluation:
+    unit: categorical
+    source: DE
+    section: '1'
+    definition: 按瞬态与非瞬态驾驶员状态核验检测及车辆响应。
+  control_usability:
+    unit: categorical
+    source: DE
+    section: '2'
+    definition: 按具体驾驶及舒适／娱乐操作核验控制方式、可达性与评估表。
+  occupant_result:
+    unit: categorical
+    source: OM
+    section: 1–3
+    definition: 按安全带使用、乘员分类或存在检测各专项核验。
+  dtle_elk_qual:
+    unit: m
+    source: CA004
+    section: 3.2.1.1
+    definition: 用于虚实比较的 ELK 起始时刻 DTLE，不等于路缘最大偏移。
+  diagnostic_min_ttc:
+    unit: s
+    source: CA004
+    section: '3.1'
+    definition: 平台诊断扩展，指定预测模型、有效时窗和无有限解语义；禁止作为所有评分的代理。
+qualification:
+  clusters:
+    F_LONG:
+      source: VT
+      section: 5.1.1.1; 5.3
+      anchor: CCRs
+      measures:
+        - TTC at AEB / FCW
+        - remaining distance
+        - impact speed
+        - ISO acceleration trace where specified
+    F_TURN:
+      source: VT
+      section: 5.1.1.2; 5.3
+      anchor: CCFtap
+      measures:
+        - TTT at AEB / FCW
+        - impact speed
+        - ISO acceleration trace where specified
+    F_CROSS:
+      source: VT
+      section: 5.1.1.3; 5.3
+      anchor: CPNA; CPNCO monitoring
+      measures:
+        - TTT at AEB / FCW
+        - impact speed
+        - ISO acceleration trace where specified
+    L_ELK:
+      source: VT
+      section: 5.1.1.4; 5.3
+      anchor: Road Edge
+      kpi_refs:
+        - dtle_elk_qual
+  notes:
+    - 资格与表现分使用单独的指标与参考数据。
+    - 方括号数值仍待确认；锁定资料修订版，不外推未列明的 ACC 或低速资格簇。
+evidence_profiles:
+  front:
+    prediction_options:
+      - qualified_prediction
+      - oem_claim
+    verification:
+      - lab_verification
+    perception_layers:
+      - field_data
+    notes: 适用决策控制层按 F §4、§5 和附录 A；驾驶员预碰撞输入层另有系统覆盖条件。
+  lane:
+    prediction_options:
+      - qualified_prediction
+      - oem_claim
+    verification:
+      - lab_verification
+    perception_layers:
+      - field_data
+  low:
+    prediction_options:
+      - oem_claim
+    verification:
+      - lab_verification
+    other_uses:
+      - engineering
+  sd_acc:
+    prediction_options:
+      - oem_claim
+    verification:
+      - lab_verification
+    other_uses:
+      - engineering
+    notes: 依 VA §2；特定家族的选点和 AEB/ACC 归因须单独实现。
+  track:
+    verification:
+      - special_lab
+    other_uses:
+      - engineering
+  road:
+    verification:
+      - on_road
+      - dossier
+    other_uses:
+      - engineering
+  special:
+    evidence_categories:
+      - special_lab
+      - dossier
+    notes: 具体分项与替代路线以对应协议为准，含需独立 HMI、车内或实验记录的项目。
+crash_avoidance:
+  - id: frontal.CCRs
+    reference_matrix:
+      target_speed_kmh: 0
+      rows_by_function:
+        AEB: [10, 20, 30, 40, 50]
+        FCW: [60, 70, 80]
+      row_axis: VUT_speed_kmh
+      columns_nominal_impact_location_pct:
+        standard: [100, 75, 50, 25, 0]
+        extended: [125, -25]
+      cell_counts: {standard: 40, extended: 16, total: 56}
+      function_note: FCW 格的验证策略按 OEM 预先声明处理。
+    domain: frontal
+    protocol_code: CCRs
+    name: 追尾静止汽车
+    source: F
+    section: 3.1.1.1
+    score_kpis:
+      - vrel_impact
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - forward_dsm
+    qualification_cluster: F_LONG
+    variant_note: 静止 GVT；车速与相对车宽撞点
+  - id: frontal.CCRm
+    domain: frontal
+    protocol_code: CCRm
+    name: 追尾匀速汽车
+    source: F
+    section: 3.1.1.1
+    score_kpis:
+      - vrel_impact
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - forward_dsm
+    qualification_cluster: F_LONG
+    variant_note: 移动 GVT；车速与相对车宽撞点
+  - id: frontal.CCRb
+    domain: frontal
+    protocol_code: CCRb
+    name: 追尾制动汽车
+    source: F
+    section: 3.1.1.1
+    score_kpis:
+      - vrel_impact
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+    qualification_cluster: F_LONG
+    variant_note: 前方 GVT 减速；保留初始车头时距与目标减速度曲线
+    evidence_exception:
+      when: GVT speed > 100 km/h
+      route: corner_choice
+      section: 4.1.3; 4.2
+  - id: frontal.CCFhos
+    domain: frontal
+    protocol_code: CCFhos
+    name: 对向汽车沿直线进入本车道
+    source: F
+    section: 3.1.1.2
+    score_kpis:
+      - v_reduction
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - forward_dsm
+    qualification_cluster: F_LONG
+    variant_note: 正面对向，目标在本车道内；全部格为 corner case
+    evidence_exception:
+      when: all claimed cells
+      route: corner_choice
+      section: 4.1.3; 4.2
+  - id: frontal.CCFhol
+    domain: frontal
+    protocol_code: CCFhol
+    name: 对向汽车变道超车
+    source: F
+    section: 3.1.1.2
+    score_kpis:
+      - v_reduction
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - forward_dsm
+    qualification_cluster: F_LONG
+    variant_note: GVT 绕过 SOV；全部格为 corner case
+    evidence_exception:
+      when: all claimed cells
+      route: corner_choice
+      section: 4.1.3; 4.2
+  - id: frontal.CMRs
+    domain: frontal
+    protocol_code: CMRs
+    name: 追尾静止摩托车
+    source: F
+    section: 3.1.1.3
+    score_kpis:
+      - vrel_impact
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - forward_dsm
+    qualification_cluster: F_LONG
+    variant_note: 静止 EMT，使用摩托车虚拟框及参考点
+  - id: frontal.CMRb
+    domain: frontal
+    protocol_code: CMRb
+    name: 追尾制动摩托车
+    source: F
+    section: 3.1.1.3
+    score_kpis:
+      - vrel_impact
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+    qualification_cluster: F_LONG
+    variant_note: 前方 EMT 减速；区分于 Safe Driving CMRm
+    evidence_exception:
+      when: EMT speed > 80 km/h
+      route: corner_choice
+      section: 4.1.3; 4.2
+  - id: frontal.CCFtap
+    domain: frontal
+    protocol_code: CCFtap
+    name: 转弯横越对向汽车路径
+    source: F
+    section: 3.1.2.1
+    score_kpis:
+      - v_impact
+      - avoidance
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+    qualification_cluster: F_TURN
+    variant_note: VUT 在行驶中转弯；另有独立 Low Speed SfS 家族
+    evidence_exception:
+      when: target speed > 60 km/h
+      route: corner_choice
+      section: 4.1.3; 4.2
+  - id: frontal.CMFtap
+    domain: frontal
+    protocol_code: CMFtap
+    name: 转弯横越对向摩托车路径
+    source: F
+    section: 3.1.2.2
+    score_kpis:
+      - v_impact
+      - avoidance
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+    qualification_cluster: F_TURN
+    variant_note: VUT 在行驶中转弯；另有独立 Low Speed SfS 家族
+    evidence_exception:
+      when: target speed > 60 km/h
+      route: corner_choice
+      section: 4.1.3; 4.2
+  - id: frontal.CCCscp
+    domain: frontal
+    protocol_code: CCCscp
+    name: 汽车路口直行交叉
+    source: F
+    section: 3.1.3.1
+    score_kpis:
+      - v_impact
+      - avoidance
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - forward_dsm
+    qualification_cluster: F_CROSS
+    variant_note: 行驶中穿越路口；目标路径方向按格生成；SfS 另列
+    evidence_exception:
+      when: target speed > 60 km/h
+      route: corner_choice
+      section: 4.1.3; 4.2
+  - id: frontal.CMCscp
+    domain: frontal
+    protocol_code: CMCscp
+    name: 摩托车路口直行交叉
+    source: F
+    section: 3.1.3.2
+    score_kpis:
+      - v_impact
+      - avoidance
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - forward_dsm
+    qualification_cluster: F_CROSS
+    variant_note: 行驶中穿越路口；侧向碰撞位置基于 VUT 长度；SfS 另列
+    evidence_exception:
+      when: target speed > 60 km/h
+      route: corner_choice
+      section: 4.1.3; 4.2
+  - id: frontal.CPLA
+    domain: frontal
+    protocol_code: CPLA
+    name: 同向纵向成年行人
+    source: F
+    section: 3.2.1.1
+    score_kpis:
+      - vrel_impact
+      - ttc_fcw
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - passive_vru
+      - forward_dsm
+    qualification_cluster: F_LONG
+    variant_note: 昼／夜标称子矩阵，AEB／FCW 按格选用
+    nominal_illumination:
+      - day
+      - night
+    function_kpis:
+      AEB:
+        - vrel_impact
+      FCW:
+        - ttc_fcw
+  - id: frontal.CBLA
+    domain: frontal
+    protocol_code: CBLA
+    name: 同向纵向成年骑行者
+    source: F
+    section: 3.2.1.2
+    score_kpis:
+      - vrel_impact
+      - ttc_fcw
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - passive_vru
+      - forward_dsm
+    qualification_cluster: F_LONG
+    variant_note: 按格使用 AEB／FCW；不要将行人昼夜矩阵套用于骑行者
+    function_kpis:
+      AEB:
+        - vrel_impact
+      FCW:
+        - ttc_fcw
+  - id: frontal.CPTA
+    domain: frontal
+    protocol_code: CPTA
+    name: 转弯遇成年行人
+    source: F
+    section: 3.2.2.1
+    score_kpis:
+      - v_impact
+      - avoidance
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - passive_vru
+      - forward_dsm
+    qualification_cluster: F_TURN
+    variant_note: fs/ns 为远/近侧转向且目标同向；fo/no 为远/近侧转向且目标反向；特殊停稳判据见 §5.2
+    subcodes:
+      - CPTAfs
+      - CPTAns
+      - CPTAfo
+      - CPTAno
+  - id: frontal.CBTA
+    domain: frontal
+    protocol_code: CBTA
+    name: 转弯遇成年骑行者
+    source: F
+    section: 3.2.2.2
+    score_kpis:
+      - v_impact
+      - avoidance
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - passive_vru
+      - forward_dsm
+    qualification_cluster: F_TURN
+    variant_note: fs/ns 和 fo/no 四种组合；目标撞点与 VUT 的参考轴按子场景
+    subcodes:
+      - CBTAfs
+      - CBTAns
+      - CBTAfo
+      - CBTAno
+  - id: frontal.CPNA
+    domain: frontal
+    protocol_code: CPNA
+    name: 近侧成年行人横穿
+    source: F
+    section: 3.2.3.1
+    score_kpis:
+      - vrel_impact
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - passive_vru
+      - forward_dsm
+    qualification_cluster: F_CROSS
+    variant_note: 独立昼/夜标称子矩阵；CPNA-75 昼夜低速是前提
+    nominal_illumination:
+      - day
+      - night
+  - id: frontal.CPFA
+    domain: frontal
+    protocol_code: CPFA
+    name: 远侧成年行人横穿
+    source: F
+    section: 3.2.3.1
+    score_kpis:
+      - vrel_impact
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - passive_vru
+      - forward_dsm
+    qualification_cluster: F_CROSS
+    variant_note: 独立昼/夜标称子矩阵
+    nominal_illumination:
+      - day
+      - night
+  - id: frontal.CPNCO
+    domain: frontal
+    protocol_code: CPNCO
+    name: 受遮挡近侧儿童横穿
+    source: F
+    section: 3.2.3.1
+    score_kpis:
+      - vrel_impact
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - passive_vru
+    qualification_cluster: F_CROSS
+    variant_note: 独立昼/夜标称子矩阵；遮挡车与儿童运动
+    nominal_illumination:
+      - day
+      - night
+  - id: frontal.CBNA
+    domain: frontal
+    protocol_code: CBNA
+    name: 近侧成年骑行者横穿
+    source: F
+    section: 3.2.3.2
+    score_kpis:
+      - vrel_impact
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - passive_vru
+      - forward_dsm
+    qualification_cluster: F_CROSS
+    variant_note: 无基准遮挡；使用 EBT 虚拟框
+  - id: frontal.CBFA
+    domain: frontal
+    protocol_code: CBFA
+    name: 远侧成年骑行者横穿
+    source: F
+    section: 3.2.3.2
+    score_kpis:
+      - vrel_impact
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - passive_vru
+      - forward_dsm
+    qualification_cluster: F_CROSS
+    variant_note: 远侧目标方向
+  - id: frontal.CBNAO
+    domain: frontal
+    protocol_code: CBNAO
+    name: 受遮挡近侧成年骑行者横穿
+    source: F
+    section: 3.2.3.2
+    score_kpis:
+      - vrel_impact
+    evidence_profile: front
+    gates:
+      - frontal_general
+      - range_layers_f
+      - passive_vru
+    qualification_cluster: F_CROSS
+    variant_note: 行驶中接近遮挡；与低速同名 SfS 工况分开
+  - id: lane.GVT.On
+    domain: lane
+    protocol_code: GVT.On
+    name: ELK 对向（GVT）
+    source: L
+    section: 3.2.1
+    score_kpis:
+      - separation
+    evidence_profile: lane
+    gates:
+      - lane_general
+      - range_layers_l
+    partner: GVT
+    qualification_cluster: L_ELK
+    nominal_cells:
+      standard: 4
+      extended: 20
+    variant_note: 无主动变道指示
+    standard_vut_kmh:
+      - 70
+    standard_lateral_mps:
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+  - id: lane.GVT.OvU
+    domain: lane
+    protocol_code: GVT.OvU
+    name: ELK 超车时无意漂移（GVT）
+    source: L
+    section: 3.2.2
+    score_kpis:
+      - separation
+      - bsm_visual
+    evidence_profile: lane
+    gates:
+      - lane_general
+      - range_layers_l
+      - bsmonroad
+    partner: GVT
+    qualification_cluster: L_ELK
+    nominal_cells:
+      standard: 4
+      extended: 50
+    variant_note: 无主动变道指示
+    standard_vut_kmh:
+      - 70
+    standard_lateral_mps:
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+  - id: lane.GVT.OvI
+    domain: lane
+    protocol_code: GVT.OvI
+    name: ELK 有意并线时旁车超车（GVT）
+    source: L
+    section: 3.2.2
+    score_kpis:
+      - separation
+      - bsm_visual
+    evidence_profile: lane
+    gates:
+      - lane_general
+      - range_layers_l
+      - bsmonroad
+    partner: GVT
+    qualification_cluster: L_ELK
+    nominal_cells:
+      standard: 3
+      extended: 22
+    variant_note: 转向灯开启；行驶路径为驾驶侧邻车道
+    standard_vut_kmh:
+      - 70
+    standard_lateral_mps:
+      - 0.5
+      - 0.6
+      - 0.7
+  - id: lane.EMT.On
+    domain: lane
+    protocol_code: EMT.On
+    name: ELK 对向（EMT）
+    source: L
+    section: 3.2.3
+    score_kpis:
+      - separation
+    evidence_profile: lane
+    gates:
+      - lane_general
+      - range_layers_l
+    partner: EMT
+    qualification_cluster: L_ELK
+    nominal_cells:
+      standard: 4
+      extended: 20
+    variant_note: 无主动变道指示
+    standard_vut_kmh:
+      - 70
+    standard_lateral_mps:
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+    evidence_exception:
+      when: EMT speed > 80 km/h
+      route: corner_choice
+      section: 4.1.3
+  - id: lane.EMT.OvU
+    domain: lane
+    protocol_code: EMT.OvU
+    name: ELK 超车时无意漂移（EMT）
+    source: L
+    section: 3.2.4
+    score_kpis:
+      - separation
+      - bsm_visual
+    evidence_profile: lane
+    gates:
+      - lane_general
+      - range_layers_l
+      - bsmonroad
+    partner: EMT
+    qualification_cluster: L_ELK
+    nominal_cells:
+      standard: 12
+      extended: 42
+    variant_note: 无主动变道指示
+    standard_vut_kmh:
+      - 50
+      - 60
+      - 70
+    standard_lateral_mps:
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+    evidence_exception:
+      when: EMT speed > 80 km/h
+      route: corner_choice
+      section: 4.1.3
+  - id: lane.EMT.OvI
+    domain: lane
+    protocol_code: EMT.OvI
+    name: ELK 有意并线时旁车超车（EMT）
+    source: L
+    section: 3.2.4
+    score_kpis:
+      - separation
+      - bsm_visual
+    evidence_profile: lane
+    gates:
+      - lane_general
+      - range_layers_l
+      - bsmonroad
+    partner: EMT
+    qualification_cluster: L_ELK
+    nominal_cells:
+      standard: 9
+      extended: 16
+    variant_note: 转向灯开启；行驶路径为驾驶侧邻车道
+    standard_vut_kmh:
+      - 50
+      - 60
+      - 70
+    standard_lateral_mps:
+      - 0.5
+      - 0.6
+      - 0.7
+    evidence_exception:
+      when: EMT speed > 80 km/h
+      route: corner_choice
+      section: 4.1.3
+  - id: lane.RoadEdge
+    domain: lane
+    protocol_code: RoadEdge
+    name: 乘客侧路缘偏离
+    source: L
+    section: 3.1.3
+    score_kpis:
+      - dtle_min
+      - dtle_ldw
+    evidence_profile: lane
+    gates:
+      - lane_general
+      - range_layers_l
+      - ldw_fallback
+    qualification_cluster: L_ELK
+    nominal_cells:
+      standard: 15
+      extended: 21
+    standard_vut_kmh:
+      - 70
+      - 80
+      - 90
+    standard_lateral_mps:
+      - 0.2
+      - 0.3
+      - 0.4
+      - 0.5
+      - 0.6
+    variant_note: 单车，标准与扩展。扩展范围内 LDW 可按条件替代 ELK 取得半分。
+    evidence_exception:
+      when: VUT speed > 80 km/h
+      route: corner_choice
+      section: 4.1.3
+  - id: low_speed.CCCscp.SfS
+    domain: low_speed
+    protocol_code: CCCscp.SfS
+    name: 静止起步横穿汽车路径
+    source: S
+    section: 3.1.1
+    score_kpis:
+      - v_impact
+      - avoidance
+    evidence_profile: low
+    gates:
+      - low_general
+    nominal_cells: 5
+    points: 3
+    variant_note: 目标 20/30/40/50/60 km/h
+  - id: low_speed.CMCscp.SfS
+    domain: low_speed
+    protocol_code: CMCscp.SfS
+    name: 静止起步横穿摩托车路径
+    source: S
+    section: 3.1.2
+    score_kpis:
+      - v_impact
+      - avoidance
+    evidence_profile: low
+    gates:
+      - low_general
+    nominal_cells: 7
+    points: 3
+    variant_note: 目标 20 至 80 km/h，步长 10
+    evidence_exception:
+      when: EMT speed > 60 km/h
+      route: corner_track_only
+      section: 4.1.2
+  - id: low_speed.CCFtap.SfS
+    domain: low_speed
+    protocol_code: CCFtap.SfS
+    name: 静止起步转弯遇对向汽车
+    source: S
+    section: 3.1.3
+    score_kpis:
+      - v_impact
+      - avoidance
+    evidence_profile: low
+    gates:
+      - low_general
+    nominal_cells: 3
+    points: 1
+    variant_note: 目标 30/45/60 km/h
+  - id: low_speed.CMFtap.SfS
+    domain: low_speed
+    protocol_code: CMFtap.SfS
+    name: 静止起步转弯遇对向摩托车
+    source: S
+    section: 3.1.4
+    score_kpis:
+      - v_impact
+      - avoidance
+    evidence_profile: low
+    gates:
+      - low_general
+    nominal_cells: 4
+    points: 3
+    variant_note: 目标 30/45/60/80 km/h
+    evidence_exception:
+      when: EMT speed > 60 km/h
+      route: corner_track_only
+      section: 4.1.2
+  - id: low_speed.CBNAO.SfS
+    domain: low_speed
+    protocol_code: CBNAO.SfS
+    name: 静止起步遇近侧遮挡自行车
+    source: S
+    section: 3.2.1.1
+    score_kpis:
+      - v_impact
+      - avoidance
+    evidence_profile: low
+    gates:
+      - low_general
+    nominal_cells: 6
+    points: 3
+    variant_note: d=1.5/2.5 m；目标 10/15/20 km/h
+  - id: low_speed.CPMRCm
+    domain: low_speed
+    protocol_code: CPMRCm
+    name: 倒车遇移动儿童
+    source: S
+    section: 3.2.2.1
+    score_kpis:
+      - v_impact
+      - avoidance
+    evidence_profile: low
+    gates:
+      - low_general
+      - brake_hold
+    nominal_cells: 6
+    points: 1.5
+    variant_note: 后方间距 1/1.5/2 m；儿童 5/8 km/h
+  - id: low_speed.CPMRCs
+    domain: low_speed
+    protocol_code: CPMRCs
+    name: 倒车遇静止儿童
+    source: S
+    section: 3.2.2.2
+    score_kpis:
+      - v_impact
+      - avoidance
+    evidence_profile: low
+    gates:
+      - low_general
+      - brake_hold
+    nominal_cells: 6
+    points: 1.5
+    variant_note: VUT 4/8 km/h；左右位置 25/50/75%
+  - id: low_speed.CPMFC
+    domain: low_speed
+    protocol_code: CPMFC
+    name: 前进误踩加速踏板遇静止儿童
+    source: S
+    section: 3.2.2.3
+    score_kpis:
+      - suppression
+    evidence_profile: low
+    gates:
+      - low_general
+    nominal_cells: 6
+    points: 2
+    variant_note: d1/d2 与 25/50/75%；额外基线、无蠕行替代起始条件
+  - id: low_speed.CBDA
+    domain: low_speed
+    protocol_code: CBDA
+    name: 开门遇自行车
+    source: S
+    section: 3.2.3
+    score_kpis:
+      - door_info_ttc
+      - door_warning_ttc
+      - door_retention_begin_end
+    evidence_profile: low
+    gates:
+      - low_general
+      - door_config
+    nominal_cells: 12
+    points: 2
+    variant_note: 后方间距 0.5/1/1.5/2 m；自行车 10/15/20 km/h；两种操作及车门配置
+additional_crash_avoidance_assessments:
+  - id: lane_support.DriverAcceptance
+    domain: lane_support
+    protocol_code: DriverAcceptance
+    name: 车道辅助驾驶员接受度
+    source: L
+    section: 3.1.1–3.1.2; 5.1–5.2
+    score_kpis:
+      - override_torque
+      - steering_response
+      - path_recovery
+      - driver_state_change
+    evidence_profile: special
+    gates:
+      - drive_acceptance
+      - acceptance_review
+    variant_note: Driveability 2 分；Driver State Link 3 分。工程试验记录须含方向盘干预及驾驶员状态数据。
+safe_driving:
+  - id: safe_driving.ACC.GVT.CCRs
+    domain: safe_driving
+    protocol_code: ACC.GVT.CCRs
+    name: ACC GVT 静止目标，直线/弯路
+    source: VA
+    section: 2.1.1
+    score_kpis:
+      - acc_speed_reduction
+      - acc_acceleration
+      - avoidance
+    evidence_profile: sd_acc
+    gates:
+      - acc_separation
+    variant_note: 静止目标，直线/弯路
+  - id: safe_driving.ACC.GVT.CCRm
+    domain: safe_driving
+    protocol_code: ACC.GVT.CCRm
+    name: ACC GVT 匀速目标
+    source: VA
+    section: 2.1.2
+    score_kpis:
+      - acc_speed_reduction
+      - acc_acceleration
+      - avoidance
+    evidence_profile: sd_acc
+    gates:
+      - acc_separation
+    variant_note: 匀速目标
+  - id: safe_driving.ACC.GVT.CCRb
+    domain: safe_driving
+    protocol_code: ACC.GVT.CCRb
+    name: ACC GVT 制动目标
+    source: VA
+    section: 2.1.3
+    score_kpis:
+      - acc_speed_reduction
+      - acc_acceleration
+      - avoidance
+    evidence_profile: sd_acc
+    gates:
+      - acc_separation
+    variant_note: 制动目标
+  - id: safe_driving.ACC.GVT.CutIn
+    domain: safe_driving
+    protocol_code: ACC.GVT.CutIn
+    name: ACC GVT 从相邻车道切入
+    source: VA
+    section: 2.1.4
+    score_kpis:
+      - acc_speed_reduction
+      - acc_acceleration
+      - avoidance
+    evidence_profile: sd_acc
+    gates:
+      - acc_separation
+    variant_note: 从相邻车道切入
+  - id: safe_driving.ACC.GVT.CutOut
+    domain: safe_driving
+    protocol_code: ACC.GVT.CutOut
+    name: ACC GVT 前车驶出，露出静止目标
+    source: VA
+    section: 2.1.5
+    score_kpis:
+      - acc_speed_reduction
+      - acc_acceleration
+      - avoidance
+    evidence_profile: sd_acc
+    gates:
+      - acc_separation
+    variant_note: 前车驶出，露出静止目标
+  - id: safe_driving.ACC.EMT.CMRs
+    domain: safe_driving
+    protocol_code: ACC.EMT.CMRs
+    name: ACC EMT 静止目标，直线/弯路
+    source: VA
+    section: 2.2.1
+    score_kpis:
+      - acc_speed_reduction
+      - acc_acceleration
+      - avoidance
+    evidence_profile: sd_acc
+    gates:
+      - acc_separation
+    variant_note: 静止目标，直线/弯路
+  - id: safe_driving.ACC.EMT.CMRm
+    domain: safe_driving
+    protocol_code: ACC.EMT.CMRm
+    name: ACC EMT 匀速目标
+    source: VA
+    section: 2.2.2
+    score_kpis:
+      - acc_speed_reduction
+      - acc_acceleration
+      - avoidance
+    evidence_profile: sd_acc
+    gates:
+      - acc_separation
+    variant_note: 匀速目标
+  - id: safe_driving.ACC.EMT.CMRb
+    domain: safe_driving
+    protocol_code: ACC.EMT.CMRb
+    name: ACC EMT 制动目标
+    source: VA
+    section: 2.2.3
+    score_kpis:
+      - acc_speed_reduction
+      - acc_acceleration
+      - avoidance
+    evidence_profile: sd_acc
+    gates:
+      - acc_separation
+    variant_note: 制动目标
+  - id: safe_driving.ACC.EMT.CutIn
+    domain: safe_driving
+    protocol_code: ACC.EMT.CutIn
+    name: ACC EMT 从相邻车道切入
+    source: VA
+    section: 2.2.4
+    score_kpis:
+      - acc_speed_reduction
+      - acc_acceleration
+      - avoidance
+    evidence_profile: sd_acc
+    gates:
+      - acc_separation
+    variant_note: 从相邻车道切入
+  - id: safe_driving.ACC.EMT.CutOut
+    domain: safe_driving
+    protocol_code: ACC.EMT.CutOut
+    name: ACC EMT 前车驶出，露出静止目标
+    source: VA
+    section: 2.2.5
+    score_kpis:
+      - acc_speed_reduction
+      - acc_acceleration
+      - avoidance
+    evidence_profile: sd_acc
+    gates:
+      - acc_separation
+    variant_note: 前车驶出，露出静止目标
+  - id: safe_driving.ACC.CPLA
+    domain: safe_driving
+    protocol_code: ACC.CPLA
+    name: ACC 纵向行人
+    source: VA
+    section: '2.3'
+    score_kpis:
+      - acc_speed_reduction
+      - acc_acceleration
+    evidence_profile: sd_acc
+    gates:
+      - acc_separation
+    variant_note: 0% 撞点，VUT 表显 60–90 km/h；可选 DSM 提前减速策略。
+  - id: safe_driving.ACC.CBLA
+    domain: safe_driving
+    protocol_code: ACC.CBLA
+    name: ACC 纵向骑行者
+    source: VA
+    section: '2.3'
+    score_kpis:
+      - acc_speed_reduction
+      - acc_acceleration
+    evidence_profile: sd_acc
+    gates:
+      - acc_separation
+    variant_note: 0% 撞点，VUT 表显 60–90 km/h；可选 DSM 提前减速策略。
+  - id: safe_driving.ACC.RoadFeatures
+    domain: safe_driving
+    protocol_code: ACC.RoadFeatures
+    name: 道路设施自适应
+    source: VA
+    section: '2.4'
+    score_kpis:
+      - road_feature_response
+    evidence_profile: road
+    gates: []
+    variant_note: 曲线、环岛、无优先路权的交叉口、交通灯、停车标志；须有实路确认。
+  - id: safe_driving.ACC.AutoResume
+    domain: safe_driving
+    protocol_code: ACC.AutoResume
+    name: ACC 停车后再起步
+    source: VA
+    section: '2.5'
+    score_kpis:
+      - auto_resume
+    evidence_profile: track
+    gates: []
+    variant_note: 测试前方插入行人及驾驶员视线离开；区分自动和驾驶员确认。
+  - id: safe_driving.Steering.SBend
+    domain: safe_driving
+    protocol_code: Steering.SBend
+    name: 连续双弯车道保持
+    source: VA
+    section: '3.1'
+    score_kpis:
+      - sbend_outcome
+    evidence_profile: track
+    gates: []
+    variant_note: 表显 60/80/100/130 km/h；双弯均保持与第二弯纠正分开。
+  - id: safe_driving.Steering.LCA
+    domain: safe_driving
+    protocol_code: Steering.LCA
+    name: 辅助换道
+    source: VA
+    section: '3.2'
+    score_kpis:
+      - lane_change_activation
+    evidence_profile: special
+    gates: []
+    variant_note: 驾驶员发起或系统提议并由驾驶员确认。
+  - id: safe_driving.Speed.SLIF
+    domain: safe_driving
+    protocol_code: Speed.SLIF
+    name: 限速信息
+    source: VA
+    section: 1.1–1.2
+    score_kpis:
+      - slif_distance
+      - slif_event
+      - feature_evidence
+    evidence_profile: road
+    gates: []
+    variant_note: 识别、显示、拓展限速、当地危险与更新；准确率使用规定跨国 2000 km 实路。
+  - id: safe_driving.Speed.SCF
+    domain: safe_driving
+    protocol_code: Speed.SCF
+    name: 速度控制功能
+    source: VA
+    section: '1.3'
+    score_kpis:
+      - speed_control
+    evidence_profile: special
+    gates: []
+    variant_note: 限速设定、自动控制；驾驶员／HMI 和车辆性能通道。
+  - id: safe_driving.Driver.DSM
+    domain: safe_driving
+    protocol_code: Driver.DSM
+    name: 驾驶员监测及响应
+    source: DE
+    section: '1'
+    score_kpis:
+      - dsm_evaluation
+      - driver_state_change
+    evidence_profile: special
+    gates:
+      - ad_engagement
+    variant_note: 瞬态、非瞬态、系统响应。
+  - id: safe_driving.Driver.Controls
+    domain: safe_driving
+    protocol_code: Driver.Controls
+    name: 通用车辆操作
+    source: DE
+    section: '2'
+    score_kpis:
+      - control_usability
+    evidence_profile: special
+    gates:
+      - ad_engagement
+    variant_note: 驾驶、舒适和信息娱乐控制。
+  - id: safe_driving.Occupant.Belt
+    domain: safe_driving
+    protocol_code: Occupant.Belt
+    name: 安全带使用
+    source: OM
+    section: '1'
+    score_kpis:
+      - occupant_result
+    evidence_profile: special
+    gates: []
+    variant_note: 正确佩戴、后座占用。
+  - id: safe_driving.Occupant.Class
+    domain: safe_driving
+    protocol_code: Occupant.Class
+    name: 乘员分类
+    source: OM
+    section: '2'
+    score_kpis:
+      - occupant_result
+    evidence_profile: special
+    gates: []
+    variant_note: 安全气囊状态、离位和体型分类。
+  - id: safe_driving.Occupant.Presence
+    domain: safe_driving
+    protocol_code: Occupant.Presence
+    name: 乘员存在与事故乘员信息
+    source: OM
+    section: '3'
+    score_kpis:
+      - occupant_result
+    evidence_profile: special
+    gates:
+      - occupancy_ecall
+    variant_note: 儿童存在检测及事故发生时的乘员信息。
+source_registration_notes:
+  - 用于客户自研预评估；规则判定、数值边界、数据授权与实际文件需在发布时独立冻结。
+  - 评估合格性、成绩、工程诊断使用不同标志。
+  - 海外道路左右驾驶、几何参考点、控制器激活与场景终止策略在实例层指定。

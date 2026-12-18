@@ -1,0 +1,144 @@
+# Copyright (c) 2026 Xiao Pan. All rights reserved.
+schema: scenario-source-plan/1.0
+status: proposed_and_matrix_assignment_checked
+scope: Euro NCAP 2026 passenger car active safety
+counting:
+  base_prediction_cells: {crash_avoidance: 1209, vehicle_assistance_acc: 72}
+  maintained_scenario_entry_files: {base_ca_only: 8, base_ca_and_acc: 8, additional_track_procedures: 2, combined: 10}
+  primary_opendrive_files: 1
+  outside_file_count: [catalog_and_maneuver_libraries, distribution_documents, target_models, simulator_adapters, generated_case_exports, physical_and_documentary_evidence]
+  note: 数量按有有效默认参数、可独立引用且计划交付的场景入口计。场景条款、数据格、行为配置、执行次数各有独立 ID。分类与参数行已校验，运行器兼容性待实现验证。
+map:
+  file: euroncap_proving_ground.xodr
+  strategy: 单一空间内布置彼此隔离的路段组。一个分区可包含多条具有不同标线、行驶方向或布置的平行试验道。区内路口有完整的车道连接。
+  zones:
+    straight: 长直道组，含同向双车道、对向车道、适用的有线/无线测试道及无遮挡净空；长度由入场稳定时间、最高速度、制动距离和出场段确定。
+    intersection: 标线十字路口组，含对向进口、远近侧转弯及起步停车锚点。各速度的自车前轴轨迹由场景引用，路口几何相同即可复用。
+    lane_edge: 路缘/车道组，按具体条款设置边缘、标线宽度/间隔、两侧和草地/碎石，另设实线车道供锁定转向机器人试验。
+    parking: 低速停车区，留足倒车、误踩、门侧自行车路径、后方遮挡车位置及净距。
+    s_bend: 协议双弯和前后稳定段。第一弯可放 ACC 静止目标；守道工况使用完整双弯且不激活该目标。
+  optional_zone: 需要道路设施工程回放时在同一 XODR 增加环岛、让行、动态灯控或 STOP 路段。对应实路义务继续独立跟踪。
+  spatial_contract: 每个变体绑定 zone_id、road_id、lane_id、试验坐标原点及朝向、允许活动区和目标背景。路段、路缘及静态标线在 XODR 中显式存在。对不同交通行驶侧用真实路段/经验证的镜像区，方向盘位置单独声明。
+  isolation: 隔离距离由活动传感器的有效距离、视野及运行长度校核。回放中核查区外对象未影响感知、碰撞、道路匹配或 KPI。与车辆相关的可动遮挡或需检测分类的对象由场景实体/专用模型提供。
+files:
+  - file: longitudinal.xosc
+    zones: [straight, s_bend]
+    ca_families: [frontal.CCRs, frontal.CCRm, frontal.CCRb, frontal.CMRs, frontal.CMRb, frontal.CPLA, frontal.CBLA, frontal.CCFhos]
+    acc_families: [safe_driving.ACC.GVT.CCRs, safe_driving.ACC.GVT.CCRm, safe_driving.ACC.GVT.CCRb, safe_driving.ACC.EMT.CMRs, safe_driving.ACC.EMT.CMRm, safe_driving.ACC.EMT.CMRb, safe_driving.ACC.CPLA, safe_driving.ACC.CBLA]
+    rows: {ca: 453, acc: 64}
+    variations: 同向或直线对向、目标静止/匀速/制动、目标类别及参考点、ACC 跟车/FCW/制动模式、白天/夜间。弯道用 S 弯第一弯的几何定位。
+    required_branches: 直线 CCFhos 单独指定对向航向及正负速度。ACC 的直道 CMRs 有停放 GVT 与两个备选位置。适用的 FCW 警后制动、ACC/AEB 交接及测量窗口各自有条件。
+  - file: crossing.xosc
+    zones: [straight, intersection]
+    ca_families: [frontal.CCCscp, frontal.CMCscp, frontal.CPNA, frontal.CPFA, frontal.CPNCO, frontal.CBNA, frontal.CBFA, frontal.CBNAO, low_speed.CCCscp.SfS, low_speed.CMCscp.SfS, low_speed.CBNAO.SfS]
+    acc_families: []
+    rows: {ca: 330, acc: 0}
+    variations: 自车直行，目标横穿。按图指定车辆/摩托/儿童/成人/自行车、近远侧、目标路径相位、撞击面与百分比、遮挡物数目和具体位置。
+    required_branches: 常规直行与静止起步由各自 Maneuver 实现。SfS 用 CA 102 标定及车辆实测起步时间。CCCscp/CMCscp 的遮挡配置按 Standard/Extended 选择。CPNCO 与 CBNAO 的遮挡体和起点分别配置。
+  - file: turn_across.xosc
+    zones: [intersection]
+    ca_families: [frontal.CCFtap, frontal.CMFtap, frontal.CPTA, frontal.CBTA, low_speed.CCFtap.SfS, low_speed.CMFtap.SfS]
+    acc_families: []
+    rows: {ca: 122, acc: 0}
+    variations: 自车沿规定前轴轨迹转弯，目标直行；远转/近转、同向/反向、车侧或前脸命中及转向灯按相应图设定。
+    required_branches: 行进中转弯与 SfS 分别绑定连续转向或转入路口后停车、实车表征、条件重启的状态机。前轴路径、停车锚点和释放控制分别验收。
+  - file: target_lane_change.xosc
+    zones: [straight]
+    ca_families: [frontal.CCFhol]
+    acc_families: [safe_driving.ACC.GVT.CutIn, safe_driving.ACC.EMT.CutIn, safe_driving.ACC.GVT.CutOut, safe_driving.ACC.EMT.CutOut]
+    rows: {ca: 32, acc: 8}
+    variations: 靶或前车换道，定义 ego、换道者、条件启用的背景/冲突对象。每种模式有自己的同步锚点、路径源和评价对象。
+    required_branches: CCFhol 为对向超车，GVT 从 SOV 后方驶出，是冲突靶。ACC cut-in 以换道完成时对切入目标的条件同步。ACC cut-out 用第三实体，SOV 起切时相对静止靶设计 TTC=3 s，按暴露靶评价。规定静态遮挡等附加角色按对应变体单独激活。
+  - file: ego_lane_departure.xosc
+    zones: [lane_edge, straight]
+    ca_families: [lane.RoadEdge, lane.GVT.On, lane.GVT.OvU, lane.GVT.OvI, lane.EMT.On, lane.EMT.OvU, lane.EMT.OvI]
+    acc_families: []
+    rows: {ca: 242, acc: 0}
+    variations: 路缘无对手、对向或被超车、有意/无意、侧速与左右侧、驾驶机器人控制/释放。
+    required_branches: Road Edge 工况仅激活本车。DriverAcceptance 可复用直道实线和锁定/释放控制并接入力矩；书面与驾驶员状态证据按各自条款采集。
+  - file: reversing_child.xosc
+    zones: [parking]
+    ca_families: [low_speed.CPMRCm, low_speed.CPMRCs]
+    acc_families: []
+    rows: {ca: 12, acc: 0}
+    variations: 倒车遇运动或静止儿童、倒车间隙、目标朝向、车宽位置、挡位与蠕行。
+    required_branches: 运动儿童用起步/到达同步；静止儿童用进入目标 TTC 的倒车稳速条件，分别核对车尾测点和制动保持。
+  - file: pedal_misapplication.xosc
+    zones: [parking]
+    ca_families: [low_speed.CPMFC]
+    acc_families: []
+    rows: {ca: 6, acc: 0}
+    variations: 两类起始距离乘三个儿童位置，另有关联的无目标踏板表征。
+    required_branches: 接入油门输入、驱动需求及基线轨迹；车辆动力系统响应由 DUT 提供。
+  - file: dooring.xosc
+    zones: [parking]
+    ca_families: [low_speed.CBDA]
+    acc_families: []
+    rows: {ca: 12, acc: 0}
+    variations: 自行车速度、后方遮挡车间距、门侧、无开门信息轮次/有开门操作轮次。
+    required_branches: 分开门把手操作、门实际位置、信息/警告、保持开始/解除；必须能追踪自行车和门的协议参考点。
+  - file: acc_auto_resume.xosc
+    zones: [straight]
+    ca_families: []
+    acc_families: []
+    rows: {ca: 0, acc: 0}
+    task: safe_driving.ACC.AutoResume
+    variations: 本车与前车停稳保持后前车起步，分别设置行人插入或驾驶员视线条件；确认后恢复另有分支。
+    required_branches: 检查行人占用区时不恢复及解除后能恢复。驾驶员注视和确认由侧带通道记录。
+  - file: ego_route_follow.xosc
+    zones: [s_bend, straight]
+    ca_families: []
+    acc_families: []
+    rows: {ca: 0, acc: 0}
+    task: safe_driving.Steering.SBend
+    variations: 单车通过完整双弯，60/80/100/130 km/h 四个规定设速；保留轮胎边缘与双弯分段标记。可选道路设施回放与普通道路行驶使用独立 profile。
+    required_branches: 释放横向控制使 DUT 执行车道保持。ACC CCRs/CMRs 的第一弯静止靶工况仍由 longitudinal 入口负责。
+zone_resolution:
+  expected_base_rows_by_zone: {straight: 1003, intersection: 200, lane_edge: 36, parking: 30, s_bend: 12}
+  order: [exact_family_and_variant, family_override, template_default]
+  template_default:
+    longitudinal.xosc: straight
+    crossing.xosc: straight
+    turn_across.xosc: intersection
+    target_lane_change.xosc: straight
+    ego_lane_departure.xosc: straight
+    reversing_child.xosc: parking
+    pedal_misapplication.xosc: parking
+    dooring.xosc: parking
+    acc_auto_resume.xosc: straight
+    ego_route_follow.xosc: s_bend
+  family_override:
+    frontal.CCCscp: intersection
+    frontal.CMCscp: intersection
+    low_speed.CCCscp.SfS: intersection
+    low_speed.CMCscp.SfS: intersection
+    lane.RoadEdge: lane_edge
+  exact_family_and_variant:
+    - {family: safe_driving.ACC.GVT.CCRs, variant: CCRs curved, zone: s_bend}
+    - {family: safe_driving.ACC.EMT.CMRs, variant: CMRs curved, zone: s_bend}
+  note: 基础矩阵的默认分配。送入运行器时还须选区域内精确的 road_id、lane_id、标线/遮挡布置与局部原点；驾驶员接受度按实线区域单设 profile。
+ancillary_tasks:
+  lane_support.DriverAcceptance: 复用 ego_lane_departure；锁定机器人反力矩的 10 个工况及状态联动另计证据义务。
+  safe_driving.ACC.RoadFeatures: 可复用 ego_route_follow 并增加地图设施和灯色事件，另收协议要求的实路/申报材料。
+  safe_driving.Steering.LCA: 可复用普通行驶/换道布置做演示，记录功能发起和驾驶员确认。
+  safe_driving.Speed.SLIF: 可用普通路线做研发回放；正式实路里程、标志和国家覆盖单独管理。
+  safe_driving.Speed.SCF: 可用普通路线输入配合 GNSS/设速核对；要求的真实筛段与仪表信号外接。
+  safe_driving.Driver.DSM: 联动工况复用纵向或偏离入口；座舱标签、眼动及人工审核另行提供。
+  safe_driving.Driver.Controls: 实车操作/HMI/人员评价。
+  safe_driving.Occupant.Belt: 座位、安全带和车内告警证据。
+  safe_driving.Occupant.Class: 乘员模型、座椅/抑制状态及实际核验。
+  safe_driving.Occupant.Presence: 乘员存在、警告和事故信息证据。
+delivery:
+  primary: 同一套参数化入口向客户重复分发。普通速度、偏置、方向、昼夜、目标和启动模式通过有类型参数、目录项与经验证的行为配置选取。
+  portable: 固定入口预声明可选角色和互斥行为，或引用共享 Maneuver/Trajectory/Entity 目录。设置合法默认值。参数文件不能插入任意 XML 节点；未激活角色须对 OSI、碰撞、传感器均无影响。按运行器版本实测条件激活和 CatalogReference；缺能力时 API 按请求生成一次性完全展开的 XOSC。
+  distributions: 官方参数按联合 ValueSet 取整行。用户自定义参数必须经过类型、边界、关联约束和同步求解；另标 exploratory。esmini 的确定性分布文件可用 .xosc 扩展名，这些文件计为数据，和场景入口分开清点。
+  api_resolution: "case_id -> template_id + map_id/zone_id + variant_id + parameter_values + evidence_profile + artifact_digests。job 保留 case_id、run_id、评分格及资格状态。"
+  replay: 地图和模板使用内容哈希缓存；同一配置相同版本可重现。兼容回退的展开、目录与区域几何工作量单列统计。
+  checks: [no_duplicate_or_missing_case_id, valid_joint_parameters, actual_role_set, geometry_and_sync_in_nominal_mode, dut_control_freedom_in_closed_loop, map_zone_isolation, accurate_osi_and_sidecar_events, two_runner_profiles_only_if_tested]
+  limits: 对 1281 个基础格和两个附加动态流程作源设计。CA 002/主协议其他鲁棒层逐项登记参数、额外演员与回放能力；未经专项验收的变体、感知与车型门/踏板/舱内信号不由本计数保证。
+references:
+  road_linkage: https://publications.pages.asam.net/standards/ASAM_OpenDRIVE/ASAM_OpenDRIVE_Specification/v1.8.1/specification/10_roads/10_03_road_linkage.html
+  parameters: https://publications.pages.asam.net/standards/ASAM_OpenSCENARIO/ASAM_OpenSCENARIO_XML/v1.3.0/09_reuse_mechanisms/09_01_parameters.html
+  catalog_parameters: https://publications.pages.asam.net/standards/ASAM_OpenSCENARIO/ASAM_OpenSCENARIO_XML/v1.3.0/09_reuse_mechanisms/09_05_parameter_catalog.html
+  esmini_distributions: https://esmini.github.io/scenario-features.html
+  vector_reference: https://github.com/vectorgrp/OSC-NCAP-scenarios

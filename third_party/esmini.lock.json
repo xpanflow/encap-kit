@@ -1,0 +1,10 @@
+{
+  "_copyright": "Copyright (c) 2026 Xiao Pan. All rights reserved.",
+  "version": "v3.11.0",
+  "build": 6481,
+  "platform": "Linux-x86_64",
+  "url": "https://github.com/esmini/esmini/releases/download/v3.11.0/esmini-demo_Linux.zip",
+  "sha256": "a0d5f10b518859cf9b673907485c9c4830a20035d9a443e02b2748630042e511",
+  "executable_sha256": "4c577aad6131909d9916827359f49cb3c276170df08a2a435252f3e040f5ed9c",
+  "library_sha256": "9c583333bd6417c0d6b5093a8bf265d09da00240ba351275a4a64c0a059153b0"
+}

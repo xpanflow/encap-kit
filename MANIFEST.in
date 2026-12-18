@@ -1,0 +1,11 @@
+# Copyright (c) 2026 Xiao Pan. All rights reserved.
+include data/2026/EuroNCAP-2026-case-grid.jsonl
+include data/2026/EuroNCAP-2026-Scenario-Templates.yaml
+include data/2026/EuroNCAP-2026-Generation-Requirements.yaml
+include assets/2026/openscenario/crossing.xosc
+include assets/2026/openscenario/longitudinal.xosc
+include assets/2026/openscenario/pedestrian.xosc
+include assets/2026/opendrive/euroncap_proving_ground.xodr
+include assets/2026/opendrive/straight.xodr
+include assets/2026/opendrive/road_edge.xodr
+include third_party/esmini.lock.json

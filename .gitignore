@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Xiao Pan. All rights reserved.
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.cache/
+build/
+dist/
+references/euroncap/2026/protocols/*.pdf

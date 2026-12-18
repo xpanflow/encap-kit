@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenDRIVE>
+  <!-- Copyright (c) 2026 Xiao Pan. All rights reserved. -->
+  <header revMajor="1" revMinor="6" name="Euro NCAP single vehicle Road Edge" version="1.00"
+          date="2026-11-29" north="7.67" south="-12" east="370" west="-280" />
+  <road name="Road Edge proving straight" length="650" id="102" junction="-1" rule="RHT">
+    <planView>
+      <geometry s="0" x="-280" y="3.93" hdg="0" length="650">
+        <line />
+      </geometry>
+    </planView>
+    <lanes>
+      <laneSection s="0">
+        <left>
+          <lane id="1" type="driving" level="false">
+            <width sOffset="0" a="3.74" b="0" c="0" d="0" />
+            <material sOffset="0" surface="asphalt" friction="0.9" roughness="0" />
+          </lane>
+        </left>
+        <center>
+          <lane id="0" type="none" level="false">
+            <roadMark sOffset="0" type="broken" color="white" width="0.12" />
+          </lane>
+        </center>
+        <right>
+          <lane id="-1" type="driving" level="false">
+            <width sOffset="0" a="3.74" b="0" c="0" d="0" />
+            <roadMark sOffset="0" type="solid" color="white" width="0.12" />
+            <material sOffset="0" surface="asphalt" friction="0.9" roughness="0" />
+          </lane>
+          <lane id="-2" type="shoulder" level="false">
+            <width sOffset="0" a="0.19" b="0" c="0" d="0" />
+            <material sOffset="0" surface="asphalt" friction="0.9" roughness="0" />
+          </lane>
+          <lane id="-3" type="border" level="false">
+            <width sOffset="0" a="12" b="0" c="0" d="0" />
+            <material sOffset="0" surface="grass" friction="0.6" roughness="0.025" />
+          </lane>
+        </right>
+      </laneSection>
+    </lanes>
+  </road>
+</OpenDRIVE>

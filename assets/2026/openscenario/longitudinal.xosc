@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<OpenSCENARIO>
+  <!-- Copyright (c) 2026 Xiao Pan. All rights reserved. -->
+  <FileHeader revMajor="1" revMinor="3" date="2026-11-28T00:00:00"
+              description="Nominal CCRs; G3 by default" author="Xiao Pan" />
+  <ParameterDeclarations>
+    <ParameterDeclaration name="EgoSpeedKmh" parameterType="double" value="10" />
+    <ParameterDeclaration name="TargetSpeedKmh" parameterType="double" value="0" />
+    <ParameterDeclaration name="ImpactLocationPct" parameterType="double" value="50" />
+    <ParameterDeclaration name="ContactTimeS" parameterType="double" value="6" />
+    <ParameterDeclaration name="DurationS" parameterType="double" value="10" />
+    <!-- At s=220 the GVT rear and the VUT front meet at world x=0. -->
+    <ParameterDeclaration name="EgoStartS" parameterType="double"
+                          value="${216.5 - $ContactTimeS * $EgoSpeedKmh / 3.6}" />
+    <ParameterDeclaration name="TargetStartS" parameterType="double" value="221" />
+    <!-- The 1.8 m VUT front is measured from the right edge in this RHT layout. -->
+    <ParameterDeclaration name="TargetOffsetM" parameterType="double"
+                          value="${1.8 * ($ImpactLocationPct / 100 - 0.5)}" />
+  </ParameterDeclarations>
+  <CatalogLocations />
+  <RoadNetwork>
+    <LogicFile filepath="../opendrive/straight.xodr" />
+  </RoadNetwork>
+  <Entities>
+    <ScenarioObject name="VUT">
+      <Vehicle name="VUT" vehicleCategory="car">
+        <BoundingBox>
+          <Center x="1.25" y="0" z="0.75" />
+          <Dimensions width="1.8" length="4.5" height="1.5" />
+        </BoundingBox>
+        <Performance maxSpeed="60" maxAcceleration="8" maxDeceleration="10" />
+        <Axles>
+          <FrontAxle maxSteering="0.5" wheelDiameter="0.6" trackWidth="1.5" positionX="2.5" positionZ="0.3" />
+          <RearAxle maxSteering="0" wheelDiameter="0.6" trackWidth="1.5" positionX="0" positionZ="0.3" />
+        </Axles>
+        <Properties />
+      </Vehicle>
+    </ScenarioObject>
+    <ScenarioObject name="GVT">
+      <Vehicle name="GVT" vehicleCategory="car">
+        <BoundingBox>
+          <Center x="1" y="0" z="0.75" />
+          <Dimensions width="1.8" length="4" height="1.5" />
+        </BoundingBox>
+        <Performance maxSpeed="60" maxAcceleration="8" maxDeceleration="10" />
+        <Axles>
+          <FrontAxle maxSteering="0.5" wheelDiameter="0.6" trackWidth="1.5" positionX="2.5" positionZ="0.3" />
+          <RearAxle maxSteering="0" wheelDiameter="0.6" trackWidth="1.5" positionX="0" positionZ="0.3" />
+        </Axles>
+        <Properties />
+      </Vehicle>
+    </ScenarioObject>
+  </Entities>
+  <Storyboard>
+    <Init>
+      <Actions>
+        <Private entityRef="VUT">
+          <PrivateAction>
+            <TeleportAction>
+              <Position>
+                <LanePosition roadId="101" laneId="-1" s="$EgoStartS" offset="0" />
+              </Position>
+            </TeleportAction>
+          </PrivateAction>
+          <PrivateAction>
+            <LongitudinalAction>
+              <SpeedAction>
+                <SpeedActionDynamics dynamicsShape="step" dynamicsDimension="time" value="0" />
+                <SpeedActionTarget>
+                  <AbsoluteTargetSpeed value="${$EgoSpeedKmh / 3.6}" />
+                </SpeedActionTarget>
+              </SpeedAction>
+            </LongitudinalAction>
+          </PrivateAction>
+        </Private>
+        <Private entityRef="GVT">
+          <PrivateAction>
+            <TeleportAction>
+              <Position>
+                <LanePosition roadId="101" laneId="-1" s="$TargetStartS" offset="$TargetOffsetM" />
+              </Position>
+            </TeleportAction>
+          </PrivateAction>
+          <PrivateAction>
+            <LongitudinalAction>
+              <SpeedAction>
+                <SpeedActionDynamics dynamicsShape="step" dynamicsDimension="time" value="0" />
+                <SpeedActionTarget>
+                  <AbsoluteTargetSpeed value="${$TargetSpeedKmh / 3.6}" />
+                </SpeedActionTarget>
+              </SpeedAction>
+            </LongitudinalAction>
+          </PrivateAction>
+        </Private>
+      </Actions>
+    </Init>
+    <StopTrigger>
+      <ConditionGroup>
+        <Condition name="EndCollection" delay="0" conditionEdge="none">
+          <ByValueCondition>
+            <SimulationTimeCondition value="$DurationS" rule="greaterOrEqual" />
+          </ByValueCondition>
+        </Condition>
+      </ConditionGroup>
+    </StopTrigger>
+  </Storyboard>
+</OpenSCENARIO>
