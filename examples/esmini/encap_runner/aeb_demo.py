@@ -343,38 +343,46 @@ def export_workbook(template: Path, output: Path, results: list[dict], settings:
 
 
 def main() -> None:
-    cli = argparse.ArgumentParser(description=__doc__)
+    cli = argparse.ArgumentParser(description=__doc__, argument_default=argparse.SUPPRESS)
     inputs = cli.add_mutually_exclusive_group(required=True)
     inputs.add_argument("--reference-run", type=Path, help="Sealed scheduler run directory")
     inputs.add_argument("--replay-run", type=Path, help="Replay one demo case directory without running esmini")
     cli.add_argument("--output", type=Path, help="New directory for a live run")
     selection = cli.add_mutually_exclusive_group()
-    selection.add_argument("--case", type=str.upper, default="I71", help="Official CCCscp cell, e.g. I71")
+    selection.add_argument("--case", type=str.upper, help="Official CCCscp cell, e.g. I71")
     selection.add_argument("--all", action="store_true", help="Evaluate all 33 CCCscp cells")
-    cli.add_argument("--reaction-s", type=float, default=Settings.reaction_s)
-    cli.add_argument("--max-decel-mps2", type=float, default=Settings.max_decel_mps2)
-    cli.add_argument("--jerk-mps3", type=float, default=Settings.jerk_mps3)
-    cli.add_argument("--horizon-s", type=float, default=Settings.horizon_s)
+    cli.add_argument("--reaction-s", type=float)
+    cli.add_argument("--max-decel-mps2", type=float)
+    cli.add_argument("--jerk-mps3", type=float)
+    cli.add_argument("--horizon-s", type=float)
     cli.add_argument("--baseline", action="store_true", help="Run selected case(s) with braking disabled")
     cli.add_argument("--late-target-control", action="store_true", help="Delay I71 target by 4 s and skip official scoring")
-    cli.add_argument("--sensor-mode", choices=("truth", "gated"), default="truth", help="Target input to AEB")
-    cli.add_argument("--lighting", choices=("unspecified", "day", "night"), default="unspecified",
+    cli.add_argument("--sensor-mode", choices=("truth", "gated"), help="Target input to AEB")
+    cli.add_argument("--lighting", choices=("unspecified", "day", "night"),
                      help="Scenario metadata label")
     cli.add_argument("--remove-obstructions", action="store_true", help="Remove parked obstructions in one case")
     cli.add_argument("--template", type=Path, help="Official Euro NCAP / IVEX 5.4.10 CA template")
-    args = cli.parse_args()
-    if args.replay_run:
-        if args.output or args.template:
-            cli.error("--replay-run validates the sealed case and writes to stdout")
+    options = vars(cli.parse_args())
+    if "replay_run" in options:
+        incompatibilities = sorted("--" + name.replace("_", "-") for name in options if name != "replay_run")
+        if incompatibilities:
+            cli.error("--replay-run cannot be combined with " + ", ".join(incompatibilities))
         try:
             _, library = installed_library()
-            result = replay(library, args.replay_run.resolve())
+            result = replay(library, options["replay_run"].resolve())
         except (OSError, ValueError, KeyError) as exc:
             cli.error(str(exc))
         print(dumps_json({"replayed": result}), end="")
         return
-    if not args.output:
+    if "output" not in options:
         cli.error("--reference-run requires --output")
+    defaults = asdict(Settings()) | {
+        "case": "I71", "all": False, "baseline": False, "late_target_control": False,
+        "sensor_mode": "truth", "lighting": "unspecified", "remove_obstructions": False, "template": None,
+    }
+    args = argparse.Namespace(**(defaults | options))
+    if args.baseline and args.template:
+        cli.error("Unbraked baseline runs cannot be exported to a prediction template")
     try:
         settings = Settings(args.reaction_s, args.max_decel_mps2, args.jerk_mps3, args.horizon_s)
     except ValueError as exc:
@@ -403,9 +411,14 @@ def main() -> None:
         cli.error("--all requires a reference run containing all CCCscp cases")
     if any(row["status"] != "succeeded" for row in rows):
         cli.error("The source runs must have valid nominal and reference evidence")
+    try:
+        output.mkdir(parents=True)
+    except FileExistsError:
+        cli.error(f"--output must be a new directory: {output}")
+    except OSError as exc:
+        cli.error(str(exc))
     os.environ.pop("ESMINI_CONFIG_FILE", None)
     _, library = installed_library()
-    output.mkdir(parents=True)
     results = []
     for row in rows:
         cell = row["official_address"]["cell"]

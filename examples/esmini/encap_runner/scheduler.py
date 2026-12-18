@@ -400,7 +400,12 @@ def _drain(project: Path, state: dict, executable: Path, library: Path, timeout:
 
 def _run_catalog(case_ids: list[str]) -> dict:
     # Reconstruct the same scope from ordered case IDs for replay and resume.
-    families = [case_id.rsplit(".", 1)[0] for case_id in case_ids]
+    families = []
+    for case_id in case_ids:
+        family, _, suffix = case_id.rpartition(".")
+        if not family or not suffix:
+            raise ValueError(f"Unknown case ID {case_id!r}")
+        families.append(family)
     return get_catalog(family_ids=families)
 
 
@@ -460,7 +465,7 @@ def _verify_frozen(state: dict) -> None:
         RoadSettings(**state["road_control"])
 
 
-def _validate_capture(project: Path, state: dict, job: dict, library: Path, *, recovery: bool) -> dict:
+def _validate_capture(project: Path, state: dict, job: dict, library: Path) -> dict:
     paths = _job_paths(job)
     manifest = read_json(project / paths["manifest"])
     directory = (project / paths["manifest"]).parent
@@ -493,7 +498,7 @@ def _validate_capture(project: Path, state: dict, job: dict, library: Path, *, r
         _fcw_signal(directory, manifest)
     nominal_path = project / paths["nominal"]
     nominal_digest = manifest.get("nominal_result_sha256")
-    if (nominal_digest is not None or recovery) and digest(nominal_path) != nominal_digest:
+    if digest(nominal_path) != nominal_digest:
         raise ValueError(f"{job['case_id']}: nominal result SHA-256 mismatch")
     nominal = read_json(nominal_path)
     baseline = _frozen_bundle(job, state, "nominal")
@@ -524,7 +529,7 @@ def _recover_running(project: Path, state: dict, job: dict, library: Path) -> di
         if not path.is_file() or read_json(path).get("end_reason") != "completed":
             result = stop_job(state, job["job_id"], JobMeasurements(), "interrupted", evidence=available)
         else:
-            manifest = _validate_capture(project, state, job, library, recovery=True)
+            manifest = _validate_capture(project, state, job, library)
             acc = _measure(path.parent, manifest, library)
             result = stop_job(state, job["job_id"], acc, "completed", evidence=available)
     except (OSError, KeyError, TypeError, ValueError, RunFailure) as exc:
@@ -580,7 +585,7 @@ def replay(project: Path) -> list[str]:
         if row["status"] != "succeeded":
             continue
         directory = project / "jobs" / row["job_id"]
-        manifest = _validate_capture(project, state, row, library, recovery=False)
+        manifest = _validate_capture(project, state, row, library)
         acc = _measure(directory, manifest, library)
         active = deepcopy(state)
         active["matrix"][index].update(status="running", result=None)

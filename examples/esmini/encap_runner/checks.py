@@ -280,7 +280,7 @@ def _check_pedestrian(frames, profile: PedestrianProfile) -> dict:
         expected_y = -1.75 - 4 + displacement
         max_error = max(max_error, abs(h_x), abs(h_y - expected_y))
         if time_s >= cruise_time + .02 and abs(ept.speed - cruise_speed) > .005:
-            raise ValueError(f"EPT is not at 5 km/h in the steady sample at {time_s:.2f} s")
+            raise ValueError(f"EPT is not at {profile.target_kmh:g} km/h in the steady sample at {time_s:.2f} s")
         if ramp_error is None and time_s >= cruise_time:
             ramp_error = (h_y - cruise_speed * (time_s - cruise_time)) - (-1.75 - 4) - 1
         front_x = vut.x + vut.bb_x + vut.length / 2

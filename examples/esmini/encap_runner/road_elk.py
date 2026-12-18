@@ -82,7 +82,7 @@ def capture_closed(directory: Path, manifest: dict, library: Path, marker: str) 
                 gt = decode(raw)
                 if seq == 0:
                     roles = bind_roles(gt, manifest["role_entities"], object_ids)
-                actors = [obj.base for obj in gt.moving_object if obj.id.value == roles["VUT"]]
+                actors = [obj.base for obj in gt.moving_object if obj.HasField("id") and obj.id.value == roles["VUT"]]
                 if len(actors) != 1:
                     raise ValueError(f"Road Edge frame {seq}: VUT binding lost")
                 state = _body(actors[0], seq, "Road Edge VUT").box
