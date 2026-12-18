@@ -29,4 +29,16 @@ Each output directory contains an OpenSCENARIO file, an OpenDRIVE map, and a JSO
 
 `get_catalog()` returns the default 33 CCCscp rows. Pass family IDs explicitly to select other supported families. A job returned by `next_job()` carries the frozen versions for the whole testbench. Its bundle uses those versions so measurements can be submitted to the matching testbench. If you rebuild a saved matrix row, pass the saved `versions` as a keyword argument. See the [data catalogue](../data/README.md) for the distinction between source coverage and implemented cases.
 
+## Connect your simulator
+
+Use the nominal bundle to verify the scenario setup. Load the closed-loop bundle for the measured run. Keep OSI frames in sequence, starting at time zero. Record the actual VUT and target IDs and the measured nominal alignment in the closed-loop manifest before calling `begin_kpi()`. The [Python API](api.md) describes the required bindings and measurement units.
+
+Use `step()` to collect OSI frames, or pass terminal `JobMeasurements` from your own adapter. Call `stop_job()`, save its returned snapshot, and then call `raise_for_error()` if you want to handle a failed case. Use `next_job()` to continue the remaining cases. For Road Edge and CCFtap, see the specialized geometry and measurements in the [reference runner](../examples/esmini/README.md).
+
+## Read the results
+
+`complete()` produces an assessment after every case has finished. `render_excel()` turns it into a workbook with case addresses, measurements, and errors. `render_ca_predictions()` writes measured colors into a clean IVEX 5.4.10 template. Generate the template locally as described in the [esmini example](../examples/esmini/README.md).
+
+A prediction describes the tested simulation and controller. A missing KPI is recorded as a technical failure, with the corresponding prediction blank. A valid CCFtap protocol gap also leaves its prediction blank and retains the engineering measurements. See the [case mapping](specs/EuroNCAP-2026-Scenario-Traceability-Requirements.md) for the original workbook addresses.
+
 Copyright (c) 2026 Xiao Pan. All rights reserved.
