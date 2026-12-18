@@ -145,6 +145,12 @@ class MatrixRow(CaseSpec):
     result: JobResult | None
 
 
+class Job(MatrixRow):
+    """A claimed job and the versions frozen by its owning testbench."""
+
+    versions: Versions
+
+
 class VersionedDocument(TypedDict):
     _copyright: str
     schema_version: int

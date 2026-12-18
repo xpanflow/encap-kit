@@ -198,5 +198,58 @@ class TestScenarios(unittest.TestCase):
                     materialize(job)
 
 
+    def test_claimed_job_materializes_with_joint_testbench_versions(self):
+        from encap_kit import JobMeasurements, begin_kpi, stop_job
+
+        representatives = {
+            "frontal.CCCscp": "I71", "frontal.CCRs": "G5", "frontal.CPNA": "I74",
+            "frontal.CPNCO": "H110", "frontal.CCFtap": "E64", "lane.RoadEdge": "D5",
+        }
+        joint = get_catalog(family_ids=representatives)
+        case_ids = [case["case_id"] for case in joint["cases"]
+                    if case["official_address"]["cell"] == representatives[case["family_id"]]]
+        self.assertEqual(len(case_ids), 6)
+        state = init_testbench(joint, testbench_id="joint", seed=1, case_ids=case_ids)
+        for _ in case_ids:
+            state, job = next_job(state)
+            with self.subTest(family=job["family_id"]):
+                for purpose in ("nominal", "closed_loop"):
+                    bundle = materialize(job, purpose=purpose, testbench_id="joint")
+                    manifest = json.loads(bundle["manifest.json"])
+                    self.assertEqual(manifest["versions"], state["versions"])
+                    self.assertEqual(manifest["esmini"], common.esmini_metadata())
+                    self.assertIsNone(manifest["last_frame"])
+                    self.assertIsNone(manifest["nominal_evidence"])
+                family = job["family_id"]
+                metrics = JobMeasurements()
+                if family not in {"frontal.CCFtap", "lane.RoadEdge"}:
+                    target = "EPT" if family in {"frontal.CPNA", "frontal.CPNCO"} else "GVT"
+                    manifest.update(roles={"VUT": 0, target: 1}, nominal_evidence="nominal/results.json",
+                                    nominal_sync_error_s=0.005, nominal_ccrs_contact_s=6.0,
+                                    nominal_pedestrian_error_m=0.01)
+                    metrics = begin_kpi(manifest)
+                state = stop_job(state, job["job_id"], metrics, "interrupted").state
+                self.assertNotIn("versions", next(row for row in state["matrix"] if row["case_id"] == job["case_id"]))
+
+    def test_standalone_native_manifests_and_missing_job_id(self):
+        from encap_kit.scenarios.turning import materialize_e64
+
+        with self.assertRaisesRegex(ValueError, "a job ID"):
+            materialize(get_case(case_id=I71))
+        job = i71_job()
+        with self.assertRaisesRegex(ValueError, "versions do not match the installed case"):
+            materialize(job, versions={**job["versions"], "kit": "unknown"})
+        for family in ("frontal.CCFtap", "lane.RoadEdge"):
+            one = get_catalog(family_ids=[family])
+            case = one["cases"][0]
+            job = {**case, "job_id": "job-001", "status": "running", "result": None}
+            manifest = json.loads(materialize(job)["manifest.json"])
+            self.assertEqual(manifest["versions"], common.installed_versions(one["versions"]))
+            self.assertEqual(manifest["esmini"], common.esmini_metadata())
+        probe = json.loads(materialize_e64(closed_loop=False)["manifest.json"])
+        self.assertEqual(probe["versions"], common.installed_versions(get_catalog(family_ids=["frontal.CCFtap"])["versions"]))
+        self.assertEqual(probe["esmini"], common.esmini_metadata())
+
+
 if __name__ == "__main__":
     unittest.main()

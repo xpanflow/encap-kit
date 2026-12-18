@@ -10,6 +10,7 @@ from pathlib import Path
 from encap_kit import get_case, get_catalog, materialize
 from encap_kit.contracts import COPYRIGHT
 from encap_kit.metrics.road_edge import ROAD_EDGE
+from encap_kit.scenarios.common import installed_versions
 from encap_kit.scenarios.road_edge import materialize_road
 
 from .evidence import digest
@@ -55,7 +56,7 @@ def frozen(case_id: str, *, side: str, seed: int) -> dict[str, bytes]:
     if side == "right":
         return materialize(job, purpose="nominal", seed=seed, testbench_id=f"road-edge-nominal-{case_id}")
     return materialize_road(job, purpose="nominal", seed=seed, job_id=job["job_id"], testbench_id=f"road-edge-mirror-{case_id}",
-                            versions=get_catalog(family_ids=[ROAD_EDGE])["versions"], passenger_side=side)
+                            versions=installed_versions(get_catalog(family_ids=[ROAD_EDGE])["versions"]), passenger_side=side)
 
 
 def run_case(directory: Path, case_id: str, library: Path, *, side: str = "right", seed: int = 1) -> dict:
@@ -77,7 +78,7 @@ def replay_case(directory: Path, library: Path) -> dict:
 
     manifest = read_json(directory / "manifest.json")
     inputs = frozen(manifest["case_id"], side=manifest["geometry"]["passenger_side"], seed=manifest["seed"])
-    _check_seal(directory, manifest, json.loads(inputs["manifest.json"]))
+    _check_seal(directory, manifest, json.loads(inputs["manifest.json"]), allow_legacy_versions=True)
     return replay(directory, manifest, library)
 
 

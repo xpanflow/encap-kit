@@ -3,7 +3,6 @@
 
 from dataclasses import asdict
 from hashlib import sha256
-import json
 from pathlib import PurePosixPath
 import xml.etree.ElementTree as ET
 
@@ -11,7 +10,7 @@ from ..contracts import COPYRIGHT, SCHEMA_VERSION, dumps_json
 from ..metrics.road_edge import (
     ANNEX_SOURCE, ROAD_KPI_VERSION, ROAD_MAP, ROAD_TEMPLATE, STRAIGHT_S, WheelGeometry, departure, read_edge,
 )
-from .common import ESMINI_LOCK, activate_controller, init_actor, read_resource, time_trigger
+from .common import activate_controller, esmini_metadata, init_actor, read_resource, time_trigger
 from .longitudinal import EXTERNAL_CONTROLLER
 from .pedestrian import follow_timed_path
 from .road_settings import ROAD_CONTROL_VERSION, RoadSettings
@@ -74,7 +73,6 @@ def materialize_road(case: dict, *, purpose: str, seed: int, job_id: str, testbe
         init.find(".//ActivateControllerAction").set("lateral", "true")
     ET.indent(root, space="  ")
     files = {"scenario.xosc": ET.tostring(root, encoding="utf-8", xml_declaration=True), map_name: road}
-    lock = json.loads(read_resource(ESMINI_LOCK))
     manifest = {
         "_copyright": COPYRIGHT, "schema_version": SCHEMA_VERSION,
         "testbench_id": testbench_id, "job_id": job_id, "case_id": case["case_id"], "family_id": case["family_id"],
@@ -82,9 +80,10 @@ def materialize_road(case: dict, *, purpose: str, seed: int, job_id: str, testbe
         "approach": f"passenger_{passenger_side}", "range": case["range"], "versions": versions,
         "seed": seed, "official_address": case["official_address"], "parameters": case["parameters"],
         "role_entities": {"VUT": "VUT"}, "roles": {"VUT": None}, "end_reason": None,
+        "nominal_evidence": None, "last_frame": None,
         "source_section": case["source_section"], "matrix_algorithm": ROAD_KPI_VERSION,
         "step_s": step_s, "duration_s": plan.duration_s, "osi_version": "3.5.0",
-        "esmini": {key: lock[key] for key in ("version", "build", "executable_sha256", "library_sha256")},
+        "esmini": esmini_metadata(),
         "geometry": {
             "map": map_name, "edge": asdict(edge), "passenger_side": passenger_side,
             "driver_side": "right" if passenger_side == "left" else "left",

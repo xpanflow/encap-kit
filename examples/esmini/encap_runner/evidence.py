@@ -18,6 +18,11 @@ def digest(path: Path) -> str:
         return file_digest(source, "sha256").hexdigest()
 
 
+def matches_esmini_metadata(observed: dict | None, expected: dict) -> bool:
+    # Historical native captures recorded the executable and library hashes only.
+    return observed == expected or observed == {key: value for key, value in expected.items() if key != "sha256"}
+
+
 def evidence_files(project: Path) -> dict[str, Path]:
     inventory = {}
     for path in sorted(project.rglob("*")):

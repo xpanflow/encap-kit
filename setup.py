@@ -7,17 +7,10 @@ from setuptools import setup
 from setuptools.command.build_py import build_py
 
 
-INPUTS = (
-    "data/2026/EuroNCAP-2026-case-grid.jsonl",
-    "data/2026/EuroNCAP-2026-Scenario-Templates.yaml",
-    "data/2026/EuroNCAP-2026-Generation-Requirements.yaml",
-    "assets/2026/openscenario/crossing.xosc",
-    "assets/2026/openscenario/longitudinal.xosc",
-    "assets/2026/openscenario/pedestrian.xosc",
-    "assets/2026/opendrive/euroncap_proving_ground.xodr",
-    "assets/2026/opendrive/straight.xodr",
-    "assets/2026/opendrive/road_edge.xodr",
-    "third_party/esmini.lock.json",
+INPUTS = tuple(
+    line.removeprefix("include ")
+    for line in Path(__file__).with_name("MANIFEST.in").read_text(encoding="utf-8").splitlines()
+    if line.startswith("include ")
 )
 
 

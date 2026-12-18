@@ -1,20 +1,58 @@
 # Copyright (c) 2026 Xiao Pan. All rights reserved.
 """Shared installed resources and OpenSCENARIO construction helpers."""
 
+from importlib.metadata import version
 from importlib.resources import files
+import json
+from pathlib import Path, PurePosixPath
+import tomllib
 import xml.etree.ElementTree as ET
 
-from .crossing import I71
+from ..contracts import InputVersions, Versions
 
 
 ESMINI_LOCK = "third_party/esmini.lock.json"
 
 
+def _source_root() -> Path | None:
+    src = Path(__file__).resolve().parents[2]
+    root = src.parent
+    if src.name == "src" and (root / "MANIFEST.in").is_file() and (root / "pyproject.toml").is_file():
+        return root
+    return None
+
+
 def read_resource(path: str) -> bytes:
+    relative = PurePosixPath(path)
+    if relative.is_absolute() or not relative.parts or ".." in relative.parts:
+        raise ValueError(f"Invalid scenario resource path {path!r}")
     try:
-        return files("encap_kit").joinpath("resources", *path.split("/")).read_bytes()
+        return files("encap_kit").joinpath("resources", *relative.parts).read_bytes()
     except FileNotFoundError as exc:
-        raise FileNotFoundError(f"{I71}: missing installed scenario resource {path}") from exc
+        # In a source checkout, editable installs resolve this module under src/.
+        root = _source_root()
+        if root is not None:
+            manifest = (root / "MANIFEST.in").read_text(encoding="utf-8").splitlines()
+            if f"include {relative.as_posix()}" in manifest:
+                return root.joinpath(*relative.parts).read_bytes()
+        raise FileNotFoundError(f"missing installed scenario resource {path}") from exc
+
+
+def installed_versions(inputs: InputVersions) -> Versions:
+    from ..rating import RATING_DISTRIBUTION, RATING_VERSION
+
+    root = _source_root()
+    if root is None:
+        kit = version("encap-kit")
+    else:
+        with (root / "pyproject.toml").open("rb") as project:
+            kit = tomllib.load(project)["project"]["version"]
+    return Versions(**inputs, kit=kit, rating_distribution=RATING_DISTRIBUTION, rating_version=RATING_VERSION)
+
+
+def esmini_metadata() -> dict[str, str | int]:
+    lock = json.loads(read_resource(ESMINI_LOCK))
+    return {key: lock[key] for key in ("version", "build", "sha256", "executable_sha256", "library_sha256")}
 
 
 def activate_controller(root: ET.Element, name: str, settings: dict) -> None:

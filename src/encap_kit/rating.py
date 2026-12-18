@@ -122,7 +122,10 @@ def rate_road_edge(case: CaseSpec, minimum_m: float, endpoint_m: float, *, ldw_h
     point = TestPoint(row=row - 1, col=col - 1, test_range=TestRange(case["range"].title()),
                       attributes={"VUT speed": f"{params['ego_speed_kmh']} km/h",
                                   "VUT lateral speed": f"{params['lateral_speed_mps']} m/s"})
-    upstream = ComputedTestPoint(point, test_name=name, value=endpoint_m).measured_color.value.title()
+    measured = ComputedTestPoint(point, test_name=name, value=endpoint_m).measured_color
+    upstream = measured.value.title() if measured is not None else None
+    if upstream not in MEASURED_COLORS:
+        raise ValueError(f"{case['case_id']}: IVEX returned no supported Road Edge measured color: {measured!r}")
     color = "Green" if minimum_m >= LIMIT_M else "Orange" if case["range"] == "extended" and ldw_half else "Red"
     return {
         "prediction_color": color, "protocol_source": "Lane v1.2 §§4.3.2, 5.2.2.1–2",

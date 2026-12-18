@@ -27,12 +27,18 @@ def select_approach(case_id: str, seed: int) -> str:
 
 def _southbound(root: ET.Element) -> None:
     declarations = root.find("ParameterDeclarations")
-    ego = declarations.find("ParameterDeclaration[@name='EgoStartS']")
-    target = declarations.find("ParameterDeclaration[@name='TargetStartS']")
-    # Directional origin y=300, rear axle at y=0.25 for the specified side point.
-    ego.set("value", ego.attrib["value"].replace("297.35", "293.85"))
-    # OpenDRIVE north arm road 4 measures s northward from y=6. The target drives on lane +1 in reverse s.
-    target.set("value", target.attrib["value"].replace("296.25 - ", "294 - (299.75 - ").replace("}", ")}"))
+    target_travel = "($ConflictTimeS - $TargetStartTimeS - $TargetRampTimeS / 2) * $TargetSpeedKmh / 3.6"
+    equations = (
+        ("EgoStartS", "${297.35 - $ConflictTimeS * $EgoSpeedKmh / 3.6}",
+         "${293.85 - $ConflictTimeS * $EgoSpeedKmh / 3.6}"),
+        # The north arm measures s northward from y=6. The target drives in reverse s.
+        ("TargetStartS", f"${{296.25 - {target_travel}}}", f"${{294 - (299.75 - {target_travel})}}"),
+    )
+    for name, nearside, farside in equations:
+        parameter = declarations.find(f"ParameterDeclaration[@name='{name}']")
+        if parameter is None or "".join(parameter.get("value", "").split()) != "".join(nearside.split()):
+            raise ValueError(f"CCCscp farside requires the supported {name} equation")
+        parameter.set("value", farside)
     actions = root.find("./Storyboard/Init/Actions")
     ego_init = actions.find("Private[@entityRef='VUT']")
     ego_init[0].text = " West arm to east arm. The VUT front center meets the west GVT flank at x=-2.65 m. "

@@ -3,7 +3,6 @@
 
 from copy import deepcopy
 from dataclasses import dataclass, replace
-from importlib.metadata import version
 import math
 from pathlib import PurePosixPath
 import re
@@ -15,6 +14,7 @@ from .contracts import (
     SCHEMA_VERSION,
     Assessment,
     Catalog,
+    Job,
     JobError,
     JobMeasurements,
     JobResult,
@@ -26,7 +26,8 @@ from .contracts import (
 )
 
 from .metrics.osi import KpiAccumulator, measurements
-from .rating import RATING_DISTRIBUTION, RATING_VERSION, rate_cccscp, rate_ccrs, rate_pedestrian
+from .rating import rate_cccscp, rate_ccrs, rate_pedestrian
+from .scenarios.common import installed_versions
 from .scenarios.pedestrian import PEDESTRIAN_FAMILIES
 from .scenarios.turn_matrix import CCFTAP, CHECKPOINT_GAP, is_checkpoint_gap
 from .metrics.road_edge import ROAD_EDGE
@@ -158,12 +159,7 @@ def init_testbench(
         schema_version=SCHEMA_VERSION,
         testbench_id=testbench_id,
         seed=seed,
-        versions={
-            **catalog["versions"],
-            "kit": version("encap-kit"),
-            "rating_distribution": RATING_DISTRIBUTION,
-            "rating_version": RATING_VERSION,
-        },
+        versions=installed_versions(catalog["versions"]),
         revision=0,
         matrix=matrix,
     )
@@ -172,24 +168,28 @@ def init_testbench(
     return state
 
 
-def next_job(state: Testbench) -> tuple[Testbench, MatrixRow | None]:
+def next_job(state: Testbench) -> tuple[Testbench, Job | None]:
     """Return the current job, claim the next pending case, or end iteration."""
     _check_state(state)
     updated = deepcopy(state)
     for row in updated["matrix"]:
         if row["status"] == "running":
-            return updated, deepcopy(row)
+            return updated, Job(**(deepcopy(row) | {"versions": deepcopy(updated["versions"])}))
     for index, row in enumerate(updated["matrix"], start=1):
         if row["status"] == "pending":
             row["job_id"] = f"job-{index:03d}"
             row["status"] = "running"
             updated["revision"] += 1
-            return updated, deepcopy(row)
+            return updated, Job(**(deepcopy(row) | {"versions": deepcopy(updated["versions"])}))
     return updated, None
 
 
 def _finite_nonnegative(value: float | None) -> bool:
     return type(value) in (int, float) and 0 <= value < math.inf
+
+
+def _finite_measurement(value: object) -> bool:
+    return type(value) in (int, float) and -math.inf < value < math.inf
 
 
 def _job_result(
@@ -225,7 +225,7 @@ def _job_result(
         native = acc.native_kpis or {}
         missing = [key for key in ("min_dtle", "dtle_t_end", "lav") if native.get(key, {}).get("value") is None]
         invalid = any(
-            type(metric["value"]) not in (int, float) or not math.isfinite(metric["value"])
+            not _finite_measurement(metric["value"])
             for metric in native.values() if metric["value"] is not None
         )
     if fcw and acc.fcw is not None:
@@ -239,7 +239,8 @@ def _job_result(
     if end_reason != "completed":
         error = JobError(code=end_reason, message=detail or _FAILURE_MESSAGES[end_reason], missing_kpis=missing)
     elif invalid:
-        error = JobError(code="invalid_kpi", message="Inconsistent or invalid impact measurements", missing_kpis=missing)
+        message = "Non-finite or invalid Road Edge measurements" if road else "Inconsistent or invalid impact measurements"
+        error = JobError(code="invalid_kpi", message=message, missing_kpis=missing)
     elif missing:
         error = JobError(code="missing_kpi", message=f"Missing KPI: {', '.join(missing)}", missing_kpis=missing)
     elif relative or score_cccscp:
@@ -259,7 +260,8 @@ def _job_result(
             error = JobError(code="invalid_kpi", message="Missing or invalid CCFtap checkpoint gap evidence",
                              missing_kpis=[])
     elif prediction not in _allowed_colors(case) or acc.protocol_gap is not None:
-        error = JobError(code="missing_prediction", message="Expected a measured Green or Red", missing_kpis=[])
+        allowed = ", ".join(sorted(_allowed_colors(case)))
+        error = JobError(code="missing_prediction", message=f"Expected a measured color from: {allowed}", missing_kpis=[])
 
     for path in acc.evidence.values():
         if not isinstance(path, str):
@@ -289,7 +291,10 @@ def _job_result(
     if pedestrian and acc.pedestrian_observation is not None:
         result["pedestrian_observation"] = acc.pedestrian_observation
     if road:
-        result["kpis"] = dict(acc.native_kpis or {})
+        result["kpis"] = {
+            name: {**metric, "value": metric["value"] if _finite_measurement(metric["value"]) else None}
+            for name, metric in native.items()
+        }
     if (road or case["family_id"] == CCFTAP) and acc.engineering is not None:
         result["engineering"] = dict(acc.engineering)
     if error is None and acc.protocol_gap is not None:
