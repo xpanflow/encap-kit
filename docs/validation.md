@@ -13,4 +13,15 @@ The simulations used esmini 3.11.0 build 6481 and OSI 3.5.0 on Linux x86_64. The
 
 The reference run and both external AEB runs were replayed to check the measured results. The reference assessment generated an engineering workbook and an IVEX-format prediction workbook. Reading the prediction workbook back confirmed the Red value and fill in cell I71.
 
+## CCRs speed comparison
+
+The test vehicle approached a stationary target with 50% overlap. Both runs used the reference AEB controller with a 0.55 s response delay. Their recorded data reproduced the measured impact speeds.
+
+| Initial speed | Impact speed | Result |
+| --- | ---: | --- |
+| 30.0 km/h | 7.23 km/h | Matrix cell G5, Brown |
+| 32.5 km/h | 11.27 km/h | Engineering measurement |
+
+The 32.5 km/h run has a separate case ID and no prediction cell. See the [esmini examples](../examples/esmini/README.md) to reproduce both speeds.
+
 Copyright (c) 2026 Xiao Pan. All rights reserved.

@@ -46,4 +46,21 @@ The external controller predicts when the two vehicle outlines will overlap. It 
 
 With the example's default ground-truth observations, the 0.55 s response avoids contact. At 1.15 s the test vehicle hits the target at about 16.15 km/h. The example records the trigger, brake command, actual deceleration, and collision measurements. See the [I71 validation results](../../docs/validation.md).
 
+## Run an experiment at a different speed
+
+Set the test vehicle's initial speed in 0.1 km/h steps. This example supports 10–50 km/h for CCRs and 20–50 km/h for CCCscp. AEB response delay accepts 0–1.50 s in 0.05 s steps.
+
+```bash
+matrix=$(python -m encap_runner.speed_experiment run --family CCRs \
+  --speed-kmh 30.0 --reaction-s 0.55 --output "$work/ccrs-30")
+experiment=$(python -m encap_runner.speed_experiment run --family CCRs \
+  --speed-kmh 32.5 --reaction-s 0.55 --output "$work/ccrs-32-5")
+python -m encap_runner.speed_experiment replay "$matrix"
+python -m encap_runner.speed_experiment replay "$experiment"
+```
+
+At 30 km/h the CCRs example selects matrix cell G5. At 32.5 km/h it adjusts the starting positions through the scenario's existing timing equations and checks actual speed in both the nominal trace and the closed-loop OSI capture. Its assessment records avoidance, impact speed, and impact time. Its case ID ends in `.engineering-325` and it has no prediction color or workbook address. Other speeds follow the same rule based on whether there is a matching reference row.
+
+The CCRs reference rows use a stationary target and 50% overlap. The CCCscp reference uses a 70 km/h target at the crossing. Use the same initial speed in two runs to compare braking delay on its own.
+
 Copyright (c) 2026 Xiao Pan. All rights reserved.
