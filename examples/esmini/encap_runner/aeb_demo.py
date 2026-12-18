@@ -179,7 +179,7 @@ def _seed_record(manifest: dict, row: dict, settings: Settings, sensor: SensorCo
 
 def run(library: Path, source: Path, work: Path, row: dict, settings: Settings, *,
         enabled: bool = True, delay: float = 0.0, mode: str = "truth", sensor: SensorConfig = FRONT_EXAMPLE,
-        remove_obstructions: bool = False, lighting: str = "unspecified") -> dict:
+        remove_obstructions: bool = False, lighting: str = "unspecified", log_to_console: bool = True) -> dict:
     if mode not in ("truth", "gated") or lighting not in ("unspecified", "day", "night"):
         raise ValueError("Unknown sensor mode or lighting label")
     manifest = read_json(source / "manifest.json")
@@ -196,6 +196,9 @@ def run(library: Path, source: Path, work: Path, row: dict, settings: Settings, 
                                 "longitudinal": True, "lateral": False, "model": "CCCscp AEB demo"},
                     asset_sha256={name: digest(work / name) for name in ("scenario.xosc", map_name)})
     lib = load_engine(library)
+    lib.SE_LogToConsole.argtypes = [c.c_bool]
+    lib.SE_LogToConsole.restype = None
+    lib.SE_LogToConsole(log_to_console)
     decode = _ground_truth_type(library).FromString
     lib.SE_SetLogFilePath(os.fsencode(work / "esmini.log"))
     lib.SE_SetSeed(manifest["seed"])

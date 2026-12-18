@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Xiao Pan. All rights reserved.
 """Exercise the esmini example with an installed Kit on Linux x86_64."""
 
+from decimal import Decimal
 import json
 import os
 from pathlib import Path
@@ -90,6 +91,63 @@ class EsminiExample(unittest.TestCase):
             self.assertIsNone(rows[I71]["result"]["prediction_color"])
             self.assertIn("truncated", json.dumps(rows[I71]["result"]["error"]).lower())
             self.assertEqual(rows[second]["status"], "succeeded")
+
+
+class SpeedExperiment(unittest.TestCase):
+    def test_selects_matrix_and_engineering_inputs(self):
+        sys.path.insert(0, str(EXAMPLE))
+        try:
+            from encap_runner.speed_experiment import CCRS, CROSSING, run, select_speed
+        finally:
+            sys.path.pop(0)
+        self.assertEqual(select_speed(CCRS, 10).source["official_address"]["cell"], "G3")
+        self.assertEqual(select_speed(CCRS, 50).source["official_address"]["cell"], "G7")
+        self.assertEqual(select_speed(CROSSING, 20).source["official_address"]["cell"], "I71")
+        self.assertFalse(select_speed(CROSSING, 50).matrix_point)
+        self.assertEqual(select_speed(CCRS, Decimal("32.5")).tenths, 325)
+        for family, speed in ((CCRS, 9.9), (CCRS, 50.1), (CROSSING, 19.9), (CROSSING, 50.1),
+                              (CCRS, 32.55), (CCRS, True), (CCRS, float("inf")), (CCRS, float("nan")),
+                              (CCRS, Decimal("32.50000000000000000000000000001"))):
+            with self.subTest(family=family, speed=speed), self.assertRaisesRegex(ValueError, "0.1 km/h"):
+                select_speed(family, speed)
+        with TemporaryDirectory() as output:
+            target = Path(output) / "invalid"
+            for value in (0.56, -0.05, 1.55, float("nan")):
+                with self.subTest(reaction=value), self.assertRaisesRegex(ValueError, "0.05-second steps"):
+                    run(target, CCRS, 32.5, value)
+            self.assertFalse(target.exists())
+
+    def test_matrix_and_custom_speed_experiments(self):
+        with TemporaryDirectory() as output:
+            work = Path(output)
+            for family, speed, reaction, expected in (
+                ("CCRs", "30", "0.55", "G5"),
+                ("CCRs", "32.5", "0.55", None),
+                ("CCCscp", "20", "0.55", "I71"),
+                ("CCCscp", "32.5", "1.15", None),
+            ):
+                with self.subTest(family=family, speed=speed):
+                    result = Path(example_command(work, "speed_experiment", "run", "--family", family,
+                                                  "--speed-kmh", speed, "--reaction-s", reaction,
+                                                  "--output", work / f"{family}-{speed}"))
+                    replayed = json.loads(example_command(work, "speed_experiment", "replay", result))
+                    if expected == "I71":
+                        self.assertEqual(replayed["official_address"]["cell"], expected)
+                        self.assertTrue(replayed["avoided"])
+                        continue
+                    row, = read_json(result / "assessment.json")["matrix"]
+                    self.assertEqual(row["parameters"]["ego_speed_kmh"], float(speed))
+                    self.assertEqual(row["status"], "succeeded")
+                    if expected:
+                        self.assertEqual(row["official_address"]["cell"], expected)
+                        self.assertEqual(replayed["replayed"], [row["case_id"]])
+                        self.assertEqual(row["result"]["prediction_color"], "Brown")
+                    else:
+                        self.assertIsNone(row["official_address"])
+                        self.assertIsNone(row["result"]["prediction_color"])
+                        self.assertTrue(row["case_id"].endswith(".engineering-325"))
+                        self.assertEqual(replayed["result"]["kpis"], row["result"]["kpis"])
+                        self.assertFalse((result / "Assessment.xlsx").exists())
 
 
 if __name__ == "__main__":
