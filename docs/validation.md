@@ -1,4 +1,6 @@
-# I71 validation results
+# Reference validation results
+
+## I71
 
 I71 is a CCCscp test in which two vehicles cross at an intersection. The test vehicle approached at 20 km/h and the target at 70 km/h. The result maps to cell I71 of the `FC - Car & PTW pred.` worksheet.
 
@@ -23,5 +25,21 @@ The test vehicle approached a stationary target with 50% overlap. Both runs used
 | 32.5 km/h | 11.27 km/h | Engineering measurement |
 
 The 32.5 km/h run has a separate case ID and no prediction cell. See the [esmini examples](../examples/esmini/README.md) to reproduce both speeds.
+
+## Six-family reference regression
+
+| Family | Nominal and closed-loop pairs | Prediction cells |
+| --- | ---: | ---: |
+| CCCscp | 33 | 33 |
+| CCRs | 56 | 56 |
+| CPNA | 60 | 60 |
+| CPNCO | 36 | 36 |
+| CCFtap | 16 | 12 |
+| Road Edge | 36 | 36 |
+| Total | 237 | 233 |
+
+The 474 simulations produced 119 Green, 76 Red, 19 Orange, and 19 Brown predictions, with zero technical failures. The four CCFtap cells J64–J67 carry engineering measurements and are blank in the prediction workbook. Independent OSI replay checked all 237 results and the project inventory contained 3,926 verified files.
+
+The [reference measurements](../tests/acceptance/fixtures/r08-reference.json) record asset hashes, measured KPIs, and the expected value and fill at each prediction address. See the [development guide](development.md) to reproduce the comparison.
 
 Copyright (c) 2026 Xiao Pan. All rights reserved.
