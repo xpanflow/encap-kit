@@ -2,9 +2,7 @@
 
 [English](README.md)
 
-我做 ENCAP Kit，是为了让 Excel 里的每项预测都能追溯到具体场景、控制器设置和仿真记录。它是一个面向 Euro NCAP 2026 虚拟测试的 Python 工具包，带本地 esmini 示例和在线回放。
-
-— [Xiao Pan](https://github.com/xpanflow)
+ENCAP Kit 是面向 Euro NCAP 2026 虚拟测试的 Python 工具包。它可以生成场景、从仿真记录计算 KPI，并将 Excel 结果追溯到测试输入。可以用本地 esmini 示例上手，也可以在线查看实跑回放。
 
 ## ▶️ 从 I71 看起
 
