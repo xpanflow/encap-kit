@@ -2,6 +2,8 @@
 
 Use Python 3.12 or later. To install from a checkout, run `python -m pip install .`. To install a built wheel, pass the path to the `.whl` file instead. You can generate the files from any working directory.
 
+Use the [illustrated scenario gallery](scenario-gallery.md) to compare the six supported families and find a representative workbook cell.
+
 ## Generate I71
 
 I71 is a CCCscp test in which two vehicles cross at an intersection. The following example generates a nominal bundle for an uncontrolled run and a closed-loop bundle configured for the reference driver.
