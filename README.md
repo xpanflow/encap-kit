@@ -2,9 +2,31 @@
 
 [简体中文](README.zh-CN.md)
 
-ENCAP Kit generates Euro NCAP 2026 virtual test scenarios, calculates KPIs, and produces engineering Excel reports. Install the Python package to use it with your simulator, or run the local esmini example to see a complete test.
+I built ENCAP Kit to trace an Excel result back to the exact test scenario, controller settings, and simulation recording. It's a Python toolkit for Euro NCAP 2026 virtual testing, with a local esmini example and an online replay viewer.
 
-## Quick start
+— [Xiao Pan](https://github.com/xpanflow)
+
+## ▶️ Start with I71
+
+A test car at 20 km/h and a target car at 70 km/h approach the same intersection on crossing paths. On the site, you can step through the recorded reference run and see where the cars first touch. [Replay I71](https://encap.xpan.dev/evidence/?cell=I71)
+
+[![I71 replay paused at first contact, showing the car positions, speed trace, and impact measurements](docs/images/website-replay.png)](https://encap.xpan.dev/evidence/?cell=I71)
+
+Run the same setup with External AEB and change the response delay. At 0.55 s the car stops clear. At 1.15 s it hits the target at 16.15 km/h. [Reproduce the comparison](examples/esmini/README.md#compare-external-aeb)
+
+- 🗺️ See all six families in the [scenario gallery](docs/scenario-gallery.md) or the [interactive explorer](https://encap.xpan.dev/scenarios/).
+- 🎛️ Compare recorded presets in the [simulation lab](https://encap.xpan.dev/lab/). Invited users can set the initial speed and AEB delay and run a new simulation. The [esmini example](examples/esmini/README.md#run-an-experiment-at-a-different-speed) runs locally.
+- 🌐 [Project website](https://encap.xpan.dev) · [Protocol library](https://encap.xpan.dev/protocols/)
+
+## How it works
+
+1. **Set up the case.** The Kit reads the matrix row and generates an OpenSCENARIO file, an OpenDRIVE map, and a manifest. For crossing cases, it calculates where to start each car so the two reference points arrive at the conflict at the intended time. [Scenario equations](docs/specs/EuroNCAP-2026-Mathematical-Spec.md)
+2. **Measure the run.** The esmini example saves a nominal pass to check the setup and a closed-loop pass to evaluate the controller. The Kit reads OSI ground truth to calculate KPIs and uses IVEX 5.4.10 for the prediction color. [Python API](docs/api.md)
+3. **Trace the result.** The case ID connects the inputs, saved run, and Excel result. Replay the saved evidence to recalculate the KPIs. [Protocol and workbook mapping](docs/specs/EuroNCAP-2026-Scenario-Traceability-Requirements.md)
+
+The six-family regression runs **237 cases in 474 simulations**. Excel contains 233 predictions. Four CCFtap cells stay blank pending confirmation of the protocol checkpoint, with their engineering measurements preserved. [Validation results](docs/validation.md)
+
+## 🐍 Run it locally
 
 From a checkout, use Python 3.12 or later.
 
@@ -17,26 +39,9 @@ python -c 'from encap_kit import get_catalog; print(len(get_catalog()["cases"]))
 
 The command prints `33`, the size of the default CCCscp catalogue. You can also install a built wheel with `python -m pip install /path/to/encap_kit-0.1.0-py3-none-any.whl`.
 
-The source catalogue contains 1,281 rows. The Kit runs 237 rows across six families. The reference regression produces 233 predictions. Four CCFtap rows without a verified protocol checkpoint have measurements and empty prediction cells.
-
-## 🌐 Explore online
-
-Visit [encap.xpan.dev](https://encap.xpan.dev) to see how the tests are set up and what happened in the recorded reference runs.
-
-- 🗺️ Browse the six supported scenario families and explore the [protocol library](https://encap.xpan.dev/protocols/). [Scenario explorer](https://encap.xpan.dev/scenarios/)
-- ▶️ Pick a workbook cell, replay a recorded esmini run, and inspect its speed trace, impact time, and KPIs. [Evidence and replay](https://encap.xpan.dev/evidence/?cell=I71)
-- 🎛️ Compare recorded presets for different speeds and AEB delays. Invited users can submit new runs with their own settings. For local runs, use the [esmini example](examples/esmini/README.md#run-an-experiment-at-a-different-speed). [Simulation lab](https://encap.xpan.dev/lab/)
-
-[![I71 closed-loop replay at first contact, with the speed chart and impact measurements](docs/images/website-replay.png)](https://encap.xpan.dev/evidence/?cell=I71)
-
-*Recorded I71 reference run. First contact occurs at 12 s, at 20 km/h.*
-
-## 📚 Documentation
-
-- 📘 [User guide](docs/user-guide.md) and [Python API](docs/api.md)
-- 🗺️ [Illustrated scenario gallery](docs/scenario-gallery.md)
-- 🧪 [esmini, External AEB, and custom speeds](examples/esmini/README.md)
-- 📋 [Protocol traceability](docs/specs/EuroNCAP-2026-Scenario-Traceability-Requirements.md) and [validation results](docs/validation.md)
-- 🛠️ [Development guide](docs/development.md) and [license and sources](THIRD_PARTY_NOTICES.md)
+- [Generate a scenario and connect your simulator](docs/user-guide.md)
+- [Run esmini, export Excel, and try a custom speed](examples/esmini/README.md)
+- [Build and test the package](docs/development.md)
+- [License and sources](THIRD_PARTY_NOTICES.md)
 
 Copyright (c) 2026 Xiao Pan. All rights reserved.
