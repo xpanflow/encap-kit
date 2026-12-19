@@ -2,9 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-I built ENCAP Kit to trace an Excel result back to the exact test scenario, controller settings, and simulation recording. It's a Python toolkit for Euro NCAP 2026 virtual testing, with a local esmini example and an online replay viewer.
-
-— [Xiao Pan](https://github.com/xpanflow)
+ENCAP Kit is a Python toolkit for Euro NCAP 2026 virtual testing. Generate scenarios, calculate KPIs from simulation recordings, and trace Excel results back to the test inputs. Try the local esmini example or explore recorded runs online.
 
 ## ▶️ Start with I71
 
