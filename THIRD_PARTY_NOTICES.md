@@ -4,7 +4,7 @@
 
 | Material | License |
 | --- | --- |
-| Original Python code, build scripts, tests, and future example code | [MIT](LICENSE) |
+| Original Python code, build scripts, tests, and esmini example code | [MIT](LICENSE) |
 | Original documentation and illustrations, OpenDRIVE maps, OpenSCENARIO templates, and original portions of the data and parameter compilations | [CC BY 4.0](LICENSE-DATA) |
 
 Attribute original assets to Xiao Pan. Keep the source and license information with the reused material and indicate changes. The license for the original compilation applies only to portions the project can license.

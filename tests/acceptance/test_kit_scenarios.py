@@ -23,13 +23,14 @@ from encap_kit.scenarios import materialize as public_materialize
 
 
 I71 = "frontal.CCCscp.53edd7ceccde4e20"
+I71_TESTBENCH = "i71-portability"
 ADDRESS = {"workbook": "ca_template.xlsx", "sheet": "FC - Car & PTW pred.", "cell": "I71"}
 COPYRIGHT = "Copyright (c) 2026 Xiao Pan. All rights reserved."
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def i71_job():
-    state = init_testbench(get_catalog(), testbench_id="stage02-i71", seed=1, case_ids=[I71])
+    state = init_testbench(get_catalog(), testbench_id=I71_TESTBENCH, seed=1, case_ids=[I71])
     return next_job(state)[1]
 
 
@@ -39,7 +40,7 @@ def save_bundles(workspace: Path) -> Path:
     for purpose in ("nominal", "closed_loop"):
         path = staging / purpose
         path.mkdir(parents=True)
-        for name, data in materialize(i71_job(), purpose=purpose, testbench_id="stage02-i71").items():
+        for name, data in materialize(i71_job(), purpose=purpose, testbench_id=I71_TESTBENCH).items():
             (path / name).write_bytes(data)
     return Path(shutil.move(staging, workspace / "relocated"))
 
@@ -79,7 +80,7 @@ class TestScenarios(unittest.TestCase):
             for purpose in ("nominal", "closed_loop"):
                 path = relocated / purpose
                 payload = {file.name: file.read_bytes() for file in path.iterdir()}
-                self.assertEqual(payload, materialize(deepcopy(job), purpose=purpose, testbench_id="stage02-i71"))
+                self.assertEqual(payload, materialize(deepcopy(job), purpose=purpose, testbench_id=I71_TESTBENCH))
                 payloads[purpose] = payload
                 manifest = json.loads(payload["manifest.json"])
                 self.assertEqual(manifest["official_address"], ADDRESS)
