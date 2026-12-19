@@ -11,7 +11,7 @@ python -m pip install -r examples/esmini/requirements.txt
 
 The cache defaults to `$XDG_CACHE_HOME/encap-kit/esmini` or `~/.cache/encap-kit/esmini`. Set `ENCAP_ESMINI_CACHE` to choose another writable directory. A verified cache can be used without downloading the simulator again.
 
-## Run I71 and export a report
+## Run CCCscp and export a report
 
 In a checkout, open `examples/esmini`. If you downloaded just the example, open the directory that contains `encap_runner`.
 
@@ -24,7 +24,7 @@ python -m encap_runner.scheduler replay "$project"
 python -m encap_runner.scheduler export "$project/assessment.json" --output "$work/Assessment.xlsx"
 ```
 
-The scheduler runs a nominal pass to measure timing and a closed-loop pass with the reference driver. It saves the scenario, map, OSI frames, operating logs, and assessment in the project directory. For I71 the reference driver hit the target at about 20 km/h. The report records the prediction for the simulated configuration.
+The scheduler runs a nominal pass to measure timing and a closed-loop pass with the reference driver. It saves the scenario, map, OSI frames, operating logs, and assessment in the project directory. In this run, the reference driver hit the target at about 20 km/h. The report records the prediction for the simulated configuration.
 
 Export the case register and its ASAM parameter distributions with `python -m encap_runner.scheduler definitions --family frontal.CCCscp --output "$work/definitions"`. Open `TestCases.xlsx` to look up IDs, parameter values, and source workbook cells.
 
@@ -48,9 +48,9 @@ The baseline option runs without braking for comparison. This result is excluded
 
 The external controller predicts when the two vehicle outlines will overlap. It waits for the configured response delay before applying brakes. The default deceleration limit is 5 m/s² and the brake ramp limit is 15 m/s³. These limits and the available target observations affect whether the vehicle can stop in time.
 
-With the example's default ground-truth observations, the 0.55 s response avoids contact. At 1.15 s the test vehicle hits the target at about 16.15 km/h. The example records the trigger, brake command, actual deceleration, and collision measurements. See the [I71 validation results](../../docs/validation.md).
+With the example's default ground-truth observations, the 0.55 s response avoids contact. At 1.15 s the test vehicle hits the target at about 16.15 km/h. The example records the trigger, brake command, actual deceleration, and collision measurements. See the [CCCscp validation results](../../docs/validation.md).
 
-![I71 intersection replays with 0.55 s and 1.15 s AEB response delays](../../docs/images/i71-aeb-comparison.png)
+![CCCscp intersection replays with 0.55 s and 1.15 s AEB response delays](../../docs/images/i71-aeb-comparison.png)
 
 *Both frames show the vehicles at 12.03 s. The labels give the onset of deceleration and the measured outcome for each run.*
 
@@ -69,7 +69,7 @@ python -m encap_runner.speed_experiment replay "$experiment"
 
 Replay accepts the original output directory or the result directory printed by the command. You can rename or move the whole output directory.
 
-At 30 km/h the CCRs example selects matrix cell G5. At 32.5 km/h it adjusts the starting positions through the scenario's existing timing equations and checks actual speed in both the nominal trace and the closed-loop OSI capture. Its assessment records avoidance, impact speed, and impact time. Its case ID ends in `.engineering-325` and it has no prediction color or workbook address. Other speeds follow the same rule based on whether there is a matching reference row.
+At 30 km/h the CCRs example selects the matching reference case. At 32.5 km/h it adjusts the starting positions through the scenario's existing timing equations and checks actual speed in both the nominal trace and the closed-loop OSI capture. Its assessment records avoidance, impact speed, and impact time. Its case ID ends in `.engineering-325` and it has no prediction color or workbook address. Other speeds follow the same rule based on whether there is a matching reference row.
 
 The CCRs reference rows use a stationary target and 50% overlap. The CCCscp speed comparison uses a 70 km/h target approaching from the near side at every speed. For matrix speeds it keeps a ReferenceDriver run alongside External AEB so the result can show the change in impact speed. Use the same initial speed in two runs to compare braking delay on its own.
 

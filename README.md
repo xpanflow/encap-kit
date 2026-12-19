@@ -4,11 +4,11 @@
 
 ENCAP Kit is a Python toolkit for Euro NCAP 2026 virtual testing. Generate scenarios, calculate KPIs from simulation recordings, and trace Excel results back to the test inputs. Try the local esmini example or explore recorded runs online.
 
-## ▶️ Start with I71
+## ▶️ Explore CCCscp
 
-A test car at 20 km/h and a target car at 70 km/h approach the same intersection on crossing paths. On the site, you can step through the recorded reference run and see where the cars first touch. [Replay I71](https://encap.xpan.dev/evidence/?cell=I71)
+A test car at 20 km/h and a target car at 70 km/h approach the same intersection on crossing paths. On the site, you can step through the recorded reference run and see where the cars first touch. [Replay CCCscp](https://encap.xpan.dev/evidence/?cell=I71)
 
-[![I71 replay paused at first contact, showing the car positions, speed trace, and impact measurements](docs/images/website-replay.png)](https://encap.xpan.dev/evidence/?cell=I71)
+[![CCCscp replay paused at first contact, showing the car positions, speed trace, and impact measurements](docs/images/website-replay.png)](https://encap.xpan.dev/evidence/?cell=I71)
 
 Run the same setup with External AEB and change the response delay. At 0.55 s the car stops clear. At 1.15 s it hits the target at 16.15 km/h. [Reproduce the comparison](examples/esmini/README.md#compare-external-aeb)
 
