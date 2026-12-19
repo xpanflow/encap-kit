@@ -1,4 +1,4 @@
-# ENCAP Kit
+# ENCAP Kit - Virtual Testing Kit for Euro NCAP 2026 
 
 [简体中文](README.zh-CN.md)
 
