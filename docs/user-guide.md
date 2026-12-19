@@ -4,9 +4,9 @@ Use Python 3.12 or later. To install from a checkout, run `python -m pip install
 
 Use the [illustrated scenario gallery](scenario-gallery.md) to compare the six supported families and find a representative workbook cell.
 
-## Generate I71
+## Generate a CCCscp scenario
 
-I71 is a CCCscp test in which two vehicles cross at an intersection. The following example generates a nominal bundle for an uncontrolled run and a closed-loop bundle configured for the reference driver.
+This CCCscp example has a 20 km/h test car and a 70 km/h target crossing at an intersection. The following example generates a nominal bundle for an uncontrolled run and a closed-loop bundle configured for the reference driver.
 
 ```python
 from pathlib import Path

@@ -4,11 +4,11 @@
 
 ENCAP Kit 是面向 Euro NCAP 2026 虚拟测试的 Python 工具包。它可以生成场景、从仿真记录计算 KPI，并将 Excel 结果追溯到测试输入。可以用本地 esmini 示例上手，也可以在线查看实跑回放。
 
-## ▶️ 从 I71 看起
+## ▶️ 体验 CCCscp 路口交叉场景
 
-测试车以 20 km/h 行驶，目标车以 70 km/h 横穿同一个路口。打开网页，拖动时间轴就能看到两车何时接触，以及当时的速度。[回放 I71](https://encap.xpan.dev/evidence/?cell=I71)
+测试车以 20 km/h 行驶，目标车以 70 km/h 横穿同一个路口。打开网页，拖动时间轴就能看到两车何时接触，以及当时的速度。[回放 CCCscp](https://encap.xpan.dev/evidence/?cell=I71)
 
-[![I71 回放停在首次接触时刻，显示车辆位置、速度曲线和碰撞测量值](docs/images/website-replay.png)](https://encap.xpan.dev/evidence/?cell=I71)
+[![CCCscp 回放停在首次接触时刻，显示车辆位置、速度曲线和碰撞测量值](docs/images/website-replay.png)](https://encap.xpan.dev/evidence/?cell=I71)
 
 保持相同的起始条件，用外部 AEB 改变反应延迟。延迟为 0.55 秒时，测试车停在交叉路径之前。延迟为 1.15 秒时，撞击速度为 16.15 km/h。[复现这组对比](examples/esmini/README.md#compare-external-aeb)
 
